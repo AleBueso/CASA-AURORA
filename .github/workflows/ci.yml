@@ -2,13 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -20,7 +21,8 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Compilar y correr tests
-        run: |
-          chmod +x mvnw
-          ./mvnw -B verify
+      - name: Dar permiso al Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Compilar y correr las pruebas
+        run: ./mvnw -B verify
