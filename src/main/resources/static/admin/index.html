@@ -69,13 +69,25 @@
     .aviso.error { background:var(--vino); }
     .aviso[hidden] { display:none; }
 
-    @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+    .formulario { background:#fff; border:1px solid var(--linea); border-radius:8px; padding:16px; margin-bottom:16px;
+                  display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:end; }
+    .formulario h3 { grid-column:1 / -1; margin:0; font-size:1rem; color:var(--vino); }
+    .formulario label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; }
+    .formulario input { font:inherit; padding:8px 10px; border:1px solid #cdbf98; border-radius:6px; background:var(--crema); }
+    .formulario input:focus { outline:2px solid var(--vino); outline-offset:1px; }
+    .formulario .ayuda { grid-column:1 / -1; margin:0; font-size:.85rem; color:#5E5A50; font-style:italic; }
+    .btn-vino { background:var(--vino); color:var(--crema); }
+    .btn-vino:hover { background:var(--vino-2); }
+    .btn:disabled { opacity:.6; cursor:wait; }
+
+    @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
       header { padding:10px 14px; }
       .marca span, .usuario .nombre { display:none; }
       nav { padding:0 8px; }
       main { padding:20px 14px 36px; }
       .kpi b { font-size:1.8rem; }
+      .formulario { grid-template-columns:1fr; }
     }
   </style>
 </head>
@@ -112,6 +124,20 @@
 
     <section id="lotes">
       <h2>Lotes</h2>
+      <form id="form-lote" class="formulario" novalidate>
+        <h3>Registrar un lote nuevo</h3>
+        <label>Fecha de inicio
+          <input type="date" name="fechaInicio" required>
+        </label>
+        <label>Litros
+          <input type="number" name="litros" min="1" max="1000" step="0.5" placeholder="Ej.: 19" required>
+        </label>
+        <label>Observaciones
+          <input type="text" name="observaciones" maxlength="300" placeholder="Opcional">
+        </label>
+        <button class="btn btn-vino" type="submit">Registrar lote</button>
+        <p class="ayuda" id="estimado-lote">Receta estándar: 8 días de fermentación y 3 de reposo. Cada 19 L rinden 24 botellas.</p>
+      </form>
       <div id="lista-lotes" class="lista"><div class="vacio">Cargando…</div></div>
     </section>
 
@@ -211,6 +237,41 @@
           <p class="meta">${esc(p.detalle)}</p>
         </div>`).join("");
     }
+
+    // Formulario: registrar un lote nuevo
+    const formLote = $("form-lote");
+    const hoyIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Tegucigalpa" });
+    formLote.fechaInicio.value = hoyIso();
+    formLote.fechaInicio.max = hoyIso();
+
+    formLote.litros.addEventListener("input", () => {
+      const litros = Number(formLote.litros.value);
+      $("estimado-lote").textContent = litros > 0
+        ? `Con ${litros} L se estiman ~${Math.floor(litros * 24 / 19)} botellas. Listo en 11 días (8 de fermentación + 3 de reposo).`
+        : "Receta estándar: 8 días de fermentación y 3 de reposo. Cada 19 L rinden 24 botellas.";
+    });
+
+    formLote.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = formLote.querySelector("button");
+      boton.disabled = true;
+      try {
+        const lote = await enviar("POST", "/api/lotes", {
+          fechaInicio: formLote.fechaInicio.value || null,
+          litros: formLote.litros.value ? Number(formLote.litros.value) : null,
+          observaciones: formLote.observaciones.value
+        });
+        avisar(`Lote #${lote.id} registrado: ~${lote.botellasEstimadas} botellas estimadas.`);
+        formLote.litros.value = "";
+        formLote.observaciones.value = "";
+        formLote.litros.dispatchEvent(new Event("input"));
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+      } finally {
+        boton.disabled = false;
+      }
+    });
 
     async function cargarTodo() {
       try {
