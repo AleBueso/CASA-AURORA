@@ -64,6 +64,11 @@
     .tag { font-size:.78rem; background:#f2eadb; border-radius:4px; padding:2px 6px; }
     .entregados { opacity:.7; }
 
+    .aviso { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); max-width:90%; padding:12px 18px; border-radius:8px;
+             background:var(--carbon); color:var(--crema); box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:10; }
+    .aviso.error { background:var(--vino); }
+    .aviso[hidden] { display:none; }
+
     @media (max-width: 860px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
       header { padding:10px 14px; }
@@ -118,6 +123,8 @@
 
   <footer>Casa Aurora · Panel privado · LEARN-CAP-1E72416E</footer>
 
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
   <script>
     // ---------- Utilidades ----------
     const $ = (id) => document.getElementById(id);
@@ -131,6 +138,37 @@
       if (r.status === 401) { location.href = "/login"; throw new Error("Sin sesión"); }
       if (!r.ok) throw new Error("Error " + r.status);
       return r.json();
+    }
+
+    // ---------- Acciones (POST / PUT con token CSRF) ----------
+    async function tokenCsrf() {
+      const r = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) throw new Error("No se pudo obtener el token de seguridad");
+      return (await r.json()).token;
+    }
+
+    async function enviar(metodo, ruta, datos) {
+      const token = await tokenCsrf();
+      const r = await fetch(ruta, {
+        method: metodo,
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
+        body: JSON.stringify(datos)
+      });
+      if (r.status === 401) { location.href = "/login"; throw new Error("Sin sesión"); }
+      const cuerpo = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(cuerpo.error || "No se pudo guardar (error " + r.status + ")");
+      return cuerpo;
+    }
+
+    let temporizadorAviso;
+    function avisar(texto, esError = false) {
+      const aviso = $("aviso");
+      aviso.textContent = texto;
+      aviso.classList.toggle("error", esError);
+      aviso.hidden = false;
+      clearTimeout(temporizadorAviso);
+      temporizadorAviso = setTimeout(() => { aviso.hidden = true; }, 4000);
     }
 
     // ---------- Resumen y alertas ----------
@@ -205,7 +243,7 @@
       } finally {
         location.href = "/login?logout";
       }
-    }); 
+    });
   </script>
 </body>
 </html>
