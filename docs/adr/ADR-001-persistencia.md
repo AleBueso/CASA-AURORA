@@ -1,6 +1,6 @@
 # ADR-001: Usar H2 en memoria con datos mock en vez de SQL Server gestionado
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por ADR-003 en producción (sigue vigente para desarrollo y pruebas)
 - **Fecha:** 2026-11-07
 - **Autora:** Alejandra Bueso
 
