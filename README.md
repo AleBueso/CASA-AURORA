@@ -86,3 +86,24 @@ Desde la sección **Lotes** del panel (`/admin`), Ruth puede:
 | `PUT` | `/api/lotes/{id}/embotellar` | `200` con el lote embotellado |
 
 Todas requieren sesión de administradora y el token CSRF (`/api/csrf`, enviado en el encabezado `X-CSRF-TOKEN`). Los errores responden en JSON con un mensaje claro, por ejemplo `{"error": "Los litros deben ser mayores que 0"}` (400) o `{"error": "No existe el lote #9999"}` (404).
+## Anotar pedidos y reservas
+
+Desde la sección **Pedidos** del panel, Ruth puede:
+
+1. **Anotar un pedido o reserva**: cliente, teléfono, canal (WhatsApp, Instagram, Facebook, Recomendación, Feria o En persona), botellas y fecha de entrega.
+   - El **precio se calcula solo**: L.300 por botella, o **L.280 desde 7 botellas** (mayoreo).
+   - Si el cliente ya existe, el sistema lo reconoce por el nombre (sin importar mayúsculas) y completa su teléfono y canal; si es nuevo, lo registra.
+2. Ver al instante si el pedido quedó **CUBIERTO** (botellas en bodega), **RESERVADO** (sale de un lote en proceso, con la fecha en que estará disponible) o **SIN PRODUCCIÓN** (hay que iniciar un lote), respetando el **orden de llegada**.
+3. **Marcar como entregado** un pedido cubierto: las botellas salen de la bodega.
+4. **Escribir por WhatsApp** al cliente con un mensaje listo sobre su pedido (agrega el código 504 a los números de 8 dígitos).
+
+### Reglas del negocio
+- Solo se entrega un pedido **CUBIERTO**; no se puede entregar dos veces.
+- La fecha de entrega no puede ser pasada y un pedido lleva entre 1 y 500 botellas.
+
+### API
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `POST` | `/api/pedidos` | `201` con el pedido y su estado |
+| `PUT` | `/api/pedidos/{id}/entregar` | `200` con el pedido entregado |
+| `GET` | `/api/clientes` | Lista de clientes en orden alfabético |
