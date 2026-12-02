@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import jakarta.persistence.PersistenceContext;
  */
 @Component
 @Order(1)
+@ConditionalOnProperty(name = "app.datos-demo", havingValue = "true", matchIfMissing = true)
 public class DatosIniciales implements CommandLineRunner {
 
     private static final int DIAS_FERMENTACION = 8;
