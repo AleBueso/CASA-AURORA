@@ -64,3 +64,25 @@ Ejemplos: `feat: permite registrar un lote nuevo desde el panel`, `fix: corrige 
 3. El cambio no incluye contraseñas, tokens ni archivos `.env`.
 4. Se probó en el panel con datos de prueba.
 5. Se mergea con **Rebase and merge** para mantener un historial lineal.
+
+## Registrar lotes desde el panel
+
+Desde la sección **Lotes** del panel (`/admin`), Ruth puede:
+
+1. **Registrar un lote nuevo**: indica la fecha de inicio, los litros y observaciones opcionales. El sistema aplica la receta estándar (8 días de fermentación y 3 de reposo) y estima las botellas con la regla real del negocio: **19 L rinden 24 botellas**.
+2. **Alargar la fermentación**: cuando baja la temperatura, agrega días extra y la fecha de "listo" se recalcula sola.
+3. **Embotellar**: el botón aparece solo cuando el lote está **LISTO**; se registran las botellas que realmente salieron.
+
+### Reglas del negocio
+- Los litros deben ser mayores que 0 (máximo 1000) y la fecha de inicio no puede ser futura.
+- No se puede alargar ni volver a embotellar un lote que ya está embotellado.
+- Solo se embotella un lote LISTO; si todavía fermenta o reposa, el sistema avisa la fecha en que estará listo.
+
+### API
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `POST` | `/api/lotes` | `201` con el lote creado |
+| `PUT` | `/api/lotes/{id}/fermentacion` | `200` con la nueva fecha de listo |
+| `PUT` | `/api/lotes/{id}/embotellar` | `200` con el lote embotellado |
+
+Todas requieren sesión de administradora y el token CSRF (`/api/csrf`, enviado en el encabezado `X-CSRF-TOKEN`). Los errores responden en JSON con un mensaje claro, por ejemplo `{"error": "Los litros deben ser mayores que 0"}` (400) o `{"error": "No existe el lote #9999"}` (404).
