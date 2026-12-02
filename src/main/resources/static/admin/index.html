@@ -73,8 +73,8 @@
                   display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:end; }
     .formulario h3 { grid-column:1 / -1; margin:0; font-size:1rem; color:var(--vino); }
     .formulario label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; }
-    .formulario input { font:inherit; padding:8px 10px; border:1px solid #cdbf98; border-radius:6px; background:var(--crema); }
-    .formulario input:focus { outline:2px solid var(--vino); outline-offset:1px; }
+    .formulario input, .formulario select { font:inherit; padding:8px 10px; border:1px solid #cdbf98; border-radius:6px; background:var(--crema); }
+    .formulario input:focus, .formulario select:focus { outline:2px solid var(--vino); outline-offset:1px; }
     .formulario .ayuda { grid-column:1 / -1; margin:0; font-size:.85rem; color:#5E5A50; font-style:italic; }
     .btn-vino { background:var(--vino); color:var(--crema); }
     .btn-vino:hover { background:var(--vino-2); }
@@ -145,6 +145,34 @@
 
     <section id="pedidos">
       <h2>Pedidos por orden de llegada</h2>
+      <form id="form-pedido" class="formulario" novalidate>
+        <h3>Anotar un pedido o reserva</h3>
+        <label>Cliente
+          <input type="text" name="cliente" list="lista-clientes" maxlength="100" placeholder="Nombre del cliente" autocomplete="off" required>
+        </label>
+        <label>Teléfono
+          <input type="tel" name="telefono" maxlength="20" placeholder="Ej.: 9876-5432">
+        </label>
+        <label>Canal
+          <select name="canal">
+            <option>WhatsApp</option>
+            <option>Instagram</option>
+            <option>Facebook</option>
+            <option>Recomendación</option>
+            <option>Feria</option>
+            <option>En persona</option>
+          </select>
+        </label>
+        <label>Botellas
+          <input type="number" name="cantidad" min="1" max="500" value="1" required>
+        </label>
+        <label>Fecha de entrega
+          <input type="date" name="fechaEntrega" required>
+        </label>
+        <button class="btn btn-vino" type="submit">Anotar pedido</button>
+        <p class="ayuda" id="precio-pedido">1 botella × L.300 = L.300. Desde 7 botellas el precio es de mayoreo: L.280 c/u.</p>
+        <datalist id="lista-clientes"></datalist>
+      </form>
       <div id="lista-pedidos" class="lista"><div class="vacio">Cargando…</div></div>
     </section>
   </main>
@@ -312,6 +340,66 @@
         boton.disabled = false;
       }
     });
+
+    // Formulario: anotar un pedido o reserva
+    const formPedido = $("form-pedido");
+    let clientesConocidos = [];
+    formPedido.fechaEntrega.value = hoyIso();
+    formPedido.fechaEntrega.min = hoyIso();
+
+    const precioUnitario = (cantidad) => cantidad >= 7 ? 280 : 300;
+    function mostrarPrecio() {
+      const cantidad = Number(formPedido.cantidad.value);
+      if (!(cantidad > 0)) { $("precio-pedido").textContent = "Indicá cuántas botellas."; return; }
+      const precio = precioUnitario(cantidad);
+      $("precio-pedido").textContent = `${cantidad} botella${cantidad === 1 ? "" : "s"} × ${lempiras(precio)} = ${lempiras(cantidad * precio)}`
+        + (precio === 280 ? " (precio de mayoreo)." : ". Desde 7 botellas el precio es de mayoreo: L.280 c/u.");
+    }
+    formPedido.cantidad.addEventListener("input", mostrarPrecio);
+
+    // Si el cliente ya existe, completa su teléfono y su canal
+    formPedido.cliente.addEventListener("change", () => {
+      const nombre = formPedido.cliente.value.trim().toLowerCase();
+      const conocido = clientesConocidos.find((c) => c.nombre.toLowerCase() === nombre);
+      if (!conocido) return;
+      if (conocido.telefono && !formPedido.telefono.value) formPedido.telefono.value = conocido.telefono;
+      if (conocido.canal) formPedido.canal.value = conocido.canal;
+    });
+
+    async function cargarClientes() {
+      try {
+        clientesConocidos = await api("/api/clientes");
+        $("lista-clientes").innerHTML = clientesConocidos.map((c) => `<option value="${esc(c.nombre)}"></option>`).join("");
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    formPedido.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const boton = formPedido.querySelector("button");
+      boton.disabled = true;
+      try {
+        const pedido = await enviar("POST", "/api/pedidos", {
+          cliente: formPedido.cliente.value,
+          telefono: formPedido.telefono.value,
+          canal: formPedido.canal.value,
+          cantidad: Number(formPedido.cantidad.value),
+          fechaEntrega: formPedido.fechaEntrega.value || null
+        });
+        avisar(`Pedido #${pedido.id} de ${pedido.cliente} anotado: ${nombreEstado(pedido.estado)} · ${pedido.detalle}`);
+        formPedido.cliente.value = "";
+        formPedido.telefono.value = "";
+        formPedido.cantidad.value = "1";
+        mostrarPrecio();
+        await Promise.all([cargarTodo(), cargarClientes()]);
+      } catch (error) {
+        avisar(error.message, true);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+    void cargarClientes();
 
     async function cargarTodo() {
       try {
