@@ -79,6 +79,8 @@
     .btn-vino { background:var(--vino); color:var(--crema); }
     .btn-vino:hover { background:var(--vino-2); }
     .btn:disabled { opacity:.6; cursor:wait; }
+    .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .btn-chico { padding:6px 12px; font-size:.75rem; }
 
     @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
@@ -221,8 +223,46 @@
           <p class="meta">${l.fechaEmbotellado
             ? `Embotellado el ${fecha(l.fechaEmbotellado)}: <strong>${l.botellasObtenidas} botellas</strong>`
             : `Estimado: ~${l.botellasEstimadas} botellas`}${l.observaciones ? ` · ${esc(l.observaciones)}` : ""}</p>
+          ${botonesLote(l)}
         </div>`).join("");
     }
+
+    function botonesLote(l) {
+      if (l.estado === "EMBOTELLADO") return "";
+      const embotellar = l.estado === "LISTO"
+        ? `<button class="btn btn-vino btn-chico" type="button" data-accion="embotellar" data-id="${l.id}" data-estimadas="${l.botellasEstimadas}">Embotellar</button>`
+        : "";
+      return `<div class="acciones">
+            <button class="btn btn-chico" type="button" data-accion="alargar" data-id="${l.id}">Alargar fermentación</button>
+            ${embotellar}
+          </div>`;
+    }
+
+    // Botones de cada lote (un solo listener para toda la lista)
+    $("lista-lotes").addEventListener("click", async (e) => {
+      const boton = e.target.closest("button[data-accion]");
+      if (!boton) return;
+      const id = boton.dataset.id;
+      try {
+        if (boton.dataset.accion === "alargar") {
+          const dias = prompt(`¿Cuántos días más de fermentación para el lote #${id}?`, "2");
+          if (dias === null) return;
+          boton.disabled = true;
+          const lote = await enviar("PUT", `/api/lotes/${id}/fermentacion`, { dias: Number(dias) });
+          avisar(`Lote #${id}: ahora estará listo el ${fecha(lote.fechaListaEstimada)}.`);
+        } else {
+          const botellas = prompt(`¿Cuántas botellas salieron del lote #${id}?`, boton.dataset.estimadas);
+          if (botellas === null) return;
+          boton.disabled = true;
+          await enviar("PUT", `/api/lotes/${id}/embotellar`, { botellas: Number(botellas) });
+          avisar(`Lote #${id} embotellado: ${botellas} botellas en bodega.`);
+        }
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    });
 
     // ---------- Pedidos ----------
     function pintarPedidos(pedidos) {
