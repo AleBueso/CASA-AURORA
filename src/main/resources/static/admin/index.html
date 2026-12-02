@@ -81,6 +81,8 @@
     .btn:disabled { opacity:.6; cursor:wait; }
     .acciones { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .btn-chico { padding:6px 12px; font-size:.75rem; }
+    .btn-whatsapp { background:#e2efe0; color:#1f5e2c; }
+    .btn-whatsapp:hover { background:#cfe5cb; }
 
     @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
@@ -303,8 +305,47 @@
           </div>
           <p class="meta">${p.cantidad} botellas × ${lempiras(p.precioUnitario)} = <strong>${lempiras(p.total)}</strong> · pedido ${fecha(p.fechaPedido)} · entrega ${fecha(p.fechaEntrega)}${p.telefono ? ` · ${esc(p.telefono)}` : ""}</p>
           <p class="meta">${esc(p.detalle)}</p>
+          ${botonesPedido(p)}
         </div>`).join("");
     }
+
+    // Enlace para escribirle al cliente por WhatsApp (números de Honduras: 8 dígitos, código 504)
+    function enlaceWhatsApp(p) {
+      const digitos = String(p.telefono || "").replace(/\D/g, "");
+      if (digitos.length < 8) return "";
+      const numero = digitos.length === 8 ? "504" + digitos : digitos;
+      const mensaje = `Hola ${p.cliente}, le saludamos de Casa Aurora. Le escribimos por su pedido de ${p.cantidad} botella${p.cantidad === 1 ? "" : "s"} para el ${fecha(p.fechaEntrega)}.`;
+      return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+    }
+
+    function botonesPedido(p) {
+      if (p.estado === "ENTREGADO") return "";
+      const whatsapp = enlaceWhatsApp(p);
+      const entregar = p.estado === "CUBIERTO"
+        ? `<button class="btn btn-vino btn-chico" type="button" data-accion="entregar" data-id="${p.id}" data-cliente="${esc(p.cliente)}">Marcar entregado</button>`
+        : "";
+      const escribir = whatsapp
+        ? `<a class="btn btn-whatsapp btn-chico" href="${esc(whatsapp)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`
+        : "";
+      return entregar || escribir ? `<div class="acciones">${entregar}${escribir}</div>` : "";
+    }
+
+    // Botón "Marcar entregado" de cada pedido
+    $("lista-pedidos").addEventListener("click", async (e) => {
+      const boton = e.target.closest("button[data-accion='entregar']");
+      if (!boton) return;
+      const id = boton.dataset.id;
+      if (!confirm(`¿Marcar como entregado el pedido #${id} de ${boton.dataset.cliente}?`)) return;
+      boton.disabled = true;
+      try {
+        await enviar("PUT", `/api/pedidos/${id}/entregar`, {});
+        avisar(`Pedido #${id} entregado. Las botellas salieron de bodega.`);
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    });
 
     // Formulario: registrar un lote nuevo
     const formLote = $("form-lote");
