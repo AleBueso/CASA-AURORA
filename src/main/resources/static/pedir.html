@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hacé tu pedido · Casa Aurora</title>
+  <meta name="description" content="Pedí vino de flor de Jamaica de Casa Aurora (Danlí, El Paraíso). Elegí cuántas botellas y para qué fecha, y te confirmamos por WhatsApp.">
+  <meta name="theme-color" content="#621A29">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --arena:#E6D3A1; --crema:#FBF6EA; --carbon:#192023; --vino:#621A29; --vino-2:#7A2236; --linea:#e3d6b3;
+      --titulo:"Oswald", "Arial Narrow", sans-serif; --texto:"Lora", Georgia, serif;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:var(--texto); background:var(--crema); color:var(--carbon); line-height:1.6; font-size:1.05rem; }
+    h1, h2, .marca, .btn { font-family:var(--titulo); text-transform:uppercase; letter-spacing:.04em; }
+
+    header { display:flex; align-items:center; padding:10px 24px; background:var(--carbon); }
+    .marca { display:flex; align-items:center; gap:10px; color:var(--arena); font-size:1.15rem; font-weight:600; text-decoration:none; }
+    .marca img { width:40px; height:40px; background:var(--crema); border-radius:50%; padding:3px; }
+
+    main { max-width:640px; margin:0 auto; padding:28px 20px 48px; }
+    h1 { font-size:1.8rem; margin:0 0 4px; color:var(--vino); }
+    .intro { font-style:italic; margin:0 0 24px; }
+
+    form, .gracias { background:#fff; border:1px solid var(--linea); border-top:4px solid var(--vino); border-radius:8px; padding:20px; }
+    .campo { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .campo span { font-weight:600; }
+    .campo small { color:#5E5A50; font-style:italic; }
+    input, textarea { font:inherit; padding:12px; border:1px solid #cdbf98; border-radius:6px; background:var(--crema); width:100%; }
+    input:focus, textarea:focus { outline:2px solid var(--vino); outline-offset:1px; }
+    .fila { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* Campo trampa: invisible para las personas, los robots lo llenan */
+    .trampa { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+
+    .precio { background:#f2eadb; border-radius:6px; padding:12px 14px; margin:4px 0 18px; }
+    .precio strong { color:var(--vino); }
+    .btn { display:block; width:100%; padding:14px; border:0; border-radius:6px; background:var(--vino); color:var(--crema); font-size:1rem; cursor:pointer; }
+    .btn:hover { background:var(--vino-2); }
+    .btn:disabled { opacity:.6; cursor:wait; }
+    .error { background:#f6dcdf; border-left:4px solid var(--vino); border-radius:6px; padding:12px 14px; margin-bottom:16px; }
+    .error[hidden], .gracias[hidden], form[hidden] { display:none; }
+    .gracias h2 { color:#1f6b45; margin:0 0 8px; font-size:1.3rem; }
+    .nota { font-size:.9rem; color:#5E5A50; margin-top:16px; }
+    footer { text-align:center; padding:24px; font-size:.8rem; color:#5E5A50; }
+
+    @media (max-width: 480px) { .fila { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="marca" href="/"><img src="/img/logo-monograma.png" alt="Monograma de Casa Aurora"><span>Casa Aurora</span></a>
+  </header>
+
+  <main>
+    <h1>Hacé tu pedido</h1>
+    <p class="intro">Vino de flor de Jamaica hecho en Danlí, El Paraíso. Contanos cuántas botellas querés y para cuándo; te confirmamos por WhatsApp.</p>
+
+    <form id="form-pedido" novalidate>
+      <div id="error" class="error" role="alert" hidden></div>
+
+      <label class="campo">
+        <span>Tu nombre</span>
+        <input type="text" name="nombre" maxlength="100" autocomplete="name" required>
+      </label>
+
+      <label class="campo">
+        <span>Tu teléfono (WhatsApp)</span>
+        <input type="tel" name="telefono" maxlength="20" autocomplete="tel" placeholder="Ej.: 9876-5432" required>
+      </label>
+
+      <div class="fila">
+        <label class="campo">
+          <span>Botellas (750 ml)</span>
+          <input type="number" name="cantidad" min="1" max="60" value="1" required>
+        </label>
+        <label class="campo">
+          <span>¿Para cuándo?</span>
+          <input type="date" name="fechaEntrega" required>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Comentario <small>(opcional)</small></span>
+        <textarea name="comentario" rows="3" maxlength="300" placeholder="Ej.: es para un regalo, paso a recogerlo, etc."></textarea>
+      </label>
+
+      <div class="trampa" aria-hidden="true">
+        <label>Sitio web <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <p class="precio" id="precio">1 botella × L.300 = <strong>L.300</strong>. Desde 7 botellas, precio de mayoreo: L.280 c/u.</p>
+
+      <button class="btn" type="submit">Enviar pedido</button>
+      <p class="nota">Tu pedido queda pendiente hasta que Casa Aurora lo confirme. Solo usamos tu teléfono para escribirte sobre este pedido.</p>
+    </form>
+
+    <div id="gracias" class="gracias" role="status" hidden>
+      <h2>¡Pedido recibido!</h2>
+      <p id="mensaje-gracias"></p>
+      <p id="total-gracias"></p>
+      <button class="btn" type="button" id="otro">Hacer otro pedido</button>
+    </div>
+  </main>
+
+  <footer>Casa Aurora · Danlí, El Paraíso · Vino de flor de Jamaica</footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const form = $("form-pedido");
+    const lempiras = (n) => "L." + Number(n).toLocaleString("es-HN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+    // Fechas permitidas: desde hoy hasta 90 días (hora de Honduras)
+    const hoy = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Tegucigalpa" }));
+    const iso = (d) => d.toLocaleDateString("en-CA");
+    const limite = new Date(hoy);
+    limite.setDate(limite.getDate() + 90);
+    form.fechaEntrega.min = iso(hoy);
+    form.fechaEntrega.max = iso(limite);
+
+    function mostrarPrecio() {
+      const cantidad = Number(form.cantidad.value);
+      if (!(cantidad > 0)) { $("precio").textContent = "Indicá cuántas botellas querés."; return; }
+      const precio = cantidad >= 7 ? 280 : 300;
+      $("precio").innerHTML = `${cantidad} botella${cantidad === 1 ? "" : "s"} × ${lempiras(precio)} = <strong>${lempiras(cantidad * precio)}</strong>`
+        + (precio === 280 ? " (precio de mayoreo)." : ". Desde 7 botellas, precio de mayoreo: L.280 c/u.");
+    }
+    form.cantidad.addEventListener("input", mostrarPrecio);
+
+    function mostrarError(texto) {
+      $("error").textContent = texto;
+      $("error").hidden = false;
+      $("error").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("error").hidden = true;
+      const boton = form.querySelector("button[type=submit]");
+      boton.disabled = true;
+      try {
+        const csrf = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json());
+        const r = await fetch("/api/publico/solicitudes", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf.token },
+          body: JSON.stringify({
+            nombre: form.nombre.value,
+            telefono: form.telefono.value,
+            cantidad: Number(form.cantidad.value),
+            fechaEntrega: form.fechaEntrega.value || null,
+            comentario: form.comentario.value,
+            sitioWeb: form.sitioWeb.value
+          })
+        });
+        const cuerpo = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(cuerpo.error || "No pudimos enviar tu pedido. Intentá de nuevo en un momento.");
+        $("mensaje-gracias").textContent = cuerpo.mensaje;
+        $("total-gracias").textContent = `Total estimado: ${lempiras(cuerpo.total)} (${lempiras(cuerpo.precioUnitario)} por botella).`;
+        form.hidden = true;
+        $("gracias").hidden = false;
+      } catch (error) {
+        mostrarError(error.message === "Failed to fetch" ? "No hay conexión. Revisá tu internet e intentá de nuevo." : error.message);
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    $("otro").addEventListener("click", () => {
+      form.reset();
+      mostrarPrecio();
+      $("gracias").hidden = true;
+      form.hidden = false;
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
