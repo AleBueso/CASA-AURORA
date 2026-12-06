@@ -1,6 +1,7 @@
 package com.casaaurora.negocio;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -17,4 +18,7 @@ public interface SolicitudRepository extends JpaRepository<SolicitudPedido, Long
 
     /** Cuántas tiene pendientes un mismo teléfono (para frenar envíos repetidos). */
     long countByTelefonoAndEstado(String telefono, Estado estado);
+
+    /** Solicitud web que dio origen a un pedido (si la hay). */
+    Optional<SolicitudPedido> findByPedidoId(Long pedidoId);
 }
