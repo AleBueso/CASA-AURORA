@@ -91,7 +91,19 @@
     .cuenta .debe { color:var(--vino); font-weight:600; }
     .cuenta .pagado { color:#1f6b45; font-weight:600; }
 
-    @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
+    .entregas { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+    .grupo { background:#fff; border:1px solid var(--linea); border-radius:8px; padding:14px 16px; border-top:4px solid #cdbf98; }
+    .grupo.atrasadas { border-top-color:var(--vino); }
+    .grupo.hoy { border-top-color:#2f6b3a; }
+    .grupo.manana { border-top-color:#c99a2e; }
+    .grupo h3 { margin:0 0 8px; font-size:1rem; }
+    .grupo .ninguna { margin:0; font-style:italic; color:#5E5A50; font-size:.92rem; }
+    .entrega { border-top:1px dashed var(--linea); padding:10px 0 4px; }
+    .entrega:first-of-type { border-top:0; padding-top:0; }
+    .entrega .meta { color:#5E5A50; font-size:.9rem; margin:2px 0 0; }
+    .entrega .debe { color:var(--vino); font-weight:600; }
+
+    @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } .entregas { grid-template-columns:1fr; } }
     @media (max-width: 480px) {
       header { padding:10px 14px; }
       .marca span, .usuario .nombre { display:none; }
@@ -113,6 +125,7 @@
 
   <nav>
     <a href="#resumen" class="activo">Resumen</a>
+    <a href="#entregas">Entregas</a>
     <a href="#lotes">Lotes</a>
     <a href="#solicitudes">Solicitudes</a>
     <a href="#pedidos">Pedidos</a>
@@ -129,6 +142,11 @@
       <div class="kpi"><b id="k-pedidos">—</b><span>Pedidos pendientes</span></div>
       <div class="kpi"><b id="k-cobrar">—</b><span>Por cobrar</span></div>
     </div>
+
+    <section id="entregas">
+      <h2>Entregas</h2>
+      <div id="lista-entregas" class="entregas"><div class="vacio">Cargando…</div></div>
+    </section>
 
     <section>
       <h2>Alertas</h2>
@@ -390,8 +408,8 @@
       }
     }
 
-    // Botones "Marcar entregado" y "Registrar pago" de cada pedido
-    $("lista-pedidos").addEventListener("click", async (e) => {
+    // Botones "Marcar entregado" y "Registrar pago" (en la lista de pedidos y en Entregas)
+    async function accionesDePedido(e) {
       const pago = e.target.closest("button[data-accion='pagar']");
       if (pago) { await registrarPago(pago); return; }
       const boton = e.target.closest("button[data-accion='entregar']");
@@ -407,7 +425,48 @@
         avisar(error.message, true);
         boton.disabled = false;
       }
-    });
+    }
+    $("lista-pedidos").addEventListener("click", accionesDePedido);
+    $("lista-entregas").addEventListener("click", accionesDePedido);
+
+    // ---------- Entregas: atrasadas, hoy y mañana ----------
+    function mananaIso() {
+      const d = new Date(hoyIso() + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function tarjetaEntrega(p) {
+      const debe = debeDe(p);
+      return `
+          <div class="entrega">
+            <strong>#${p.id} · ${esc(p.cliente)}</strong> · ${p.cantidad} botella${p.cantidad === 1 ? "" : "s"}
+            <span class="chip ${p.estado}">${nombreEstado(p.estado)}</span>
+            <p class="meta">Entrega ${fecha(p.fechaEntrega)}${p.telefono ? ` · ${esc(p.telefono)}` : ""}${debe > 0 ? ` · <span class="debe">Debe ${lempiras(debe)}</span>` : " · Pagado ✓"}</p>
+            ${botonesPedido(p)}
+          </div>`;
+    }
+
+    function grupoEntregas(clase, titulo, lista, vacio) {
+      return `
+        <div class="grupo ${clase}">
+          <h3>${titulo} (${lista.length})</h3>
+          ${lista.length ? lista.map(tarjetaEntrega).join("") : `<p class="ninguna">${vacio}</p>`}
+        </div>`;
+    }
+
+    function pintarEntregas(pedidos) {
+      const hoy = hoyIso();
+      const manana = mananaIso();
+      const pendientes = pedidos.filter((p) => p.estado !== "ENTREGADO");
+      const atrasadas = pendientes.filter((p) => p.fechaEntrega < hoy);
+      const deHoy = pendientes.filter((p) => p.fechaEntrega === hoy);
+      const deManana = pendientes.filter((p) => p.fechaEntrega === manana);
+      $("lista-entregas").innerHTML =
+        grupoEntregas("atrasadas", "Atrasadas", atrasadas, "Ninguna entrega atrasada.") +
+        grupoEntregas("hoy", "Hoy", deHoy, "No hay entregas para hoy.") +
+        grupoEntregas("manana", "Mañana", deManana, "No hay entregas para mañana.");
+    }
 
     // ---------- Solicitudes de clientes (página pública /pedir.html) ----------
     const fechaHora = (iso) => { if (!iso) return "—"; const [f, h] = iso.split("T"); return `${fecha(f)} ${h.slice(0, 5)}`; };
@@ -572,6 +631,7 @@
         pintarResumen(resumen);
         pintarLotes(lotes);
         pintarPedidos(pedidos);
+        pintarEntregas(pedidos);
         pintarSolicitudes(solicitudes);
       } catch (e) {
         console.warn(e);
