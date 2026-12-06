@@ -83,6 +83,8 @@
     .btn-chico { padding:6px 12px; font-size:.75rem; }
     .btn-whatsapp { background:#e2efe0; color:#1f5e2c; }
     .btn-whatsapp:hover { background:#cfe5cb; }
+    .btn-borrar { background:transparent; color:var(--vino); border:1px solid #d9b8be; }
+    .btn-borrar:hover { background:#f6dcdf; }
     .POR_CONFIRMAR { background:#fdefd6; color:#8a5300; }
     .contador { display:inline-block; min-width:28px; padding:0 8px; border-radius:999px; background:var(--vino); color:var(--crema); font-size:.9rem; text-align:center; }
     .contador[hidden] { display:none; }
@@ -230,7 +232,7 @@
       return r.json();
     }
 
-    // ---------- Acciones (POST / PUT con token CSRF) ----------
+    // ---------- Acciones (POST / PUT / DELETE con token CSRF) ----------
     async function tokenCsrf() {
       const r = await fetch("/api/csrf", { credentials: "same-origin", cache: "no-store" });
       if (!r.ok) throw new Error("No se pudo obtener el token de seguridad");
@@ -243,7 +245,7 @@
         method: metodo,
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": token },
-        body: JSON.stringify(datos)
+        body: datos === undefined ? undefined : JSON.stringify(datos)
       });
       if (r.status === 401) { location.href = "/login"; throw new Error("Sin sesión"); }
       const cuerpo = await r.json().catch(() => ({}));
@@ -297,6 +299,7 @@
       return `<div class="acciones">
             <button class="btn btn-chico" type="button" data-accion="alargar" data-id="${l.id}">Alargar fermentación</button>
             ${embotellar}
+            <button class="btn btn-borrar btn-chico" type="button" data-accion="borrar" data-id="${l.id}">Borrar lote</button>
           </div>`;
     }
 
@@ -306,7 +309,12 @@
       if (!boton) return;
       const id = boton.dataset.id;
       try {
-        if (boton.dataset.accion === "alargar") {
+        if (boton.dataset.accion === "borrar") {
+          if (!confirm(`¿Borrar el lote #${id}? Hacelo solo si se registró por error. Los pedidos que esperaban este lote se reasignan solos.`)) return;
+          boton.disabled = true;
+          await enviar("DELETE", `/api/lotes/${id}`);
+          avisar(`Lote #${id} borrado.`);
+        } else if (boton.dataset.accion === "alargar") {
           const dias = prompt(`¿Cuántos días más de fermentación para el lote #${id}?`, "2");
           if (dias === null) return;
           boton.disabled = true;
@@ -375,7 +383,9 @@
       const escribir = whatsapp
         ? `<a class="btn btn-whatsapp btn-chico" href="${esc(whatsapp)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`
         : "";
-      return entregar || escribir || pagar ? `<div class="acciones">${entregar}${pagar}${escribir}</div>` : "";
+      const editar = `<button class="btn btn-chico" type="button" data-accion="editar" data-id="${p.id}" data-cantidad="${p.cantidad}" data-entrega="${p.fechaEntrega}">Editar</button>`;
+      const cancelar = `<button class="btn btn-borrar btn-chico" type="button" data-accion="cancelar" data-id="${p.id}" data-cliente="${esc(p.cliente)}">Cancelar pedido</button>`;
+      return `<div class="acciones">${entregar}${pagar}${escribir}${editar}${cancelar}</div>`;
     }
 
     // Forma de pago escrita por Ruth: acepta mayúsculas, minúsculas y "deposito" sin tilde
@@ -408,10 +418,55 @@
       }
     }
 
-    // Botones "Marcar entregado" y "Registrar pago" (en la lista de pedidos y en Entregas)
+    // Acepta fechas como 20/12/2026 o 2026-12-20 y las devuelve como 2026-12-20
+    function fechaIso(texto) {
+      const t = String(texto || "").trim();
+      const dma = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dma) return `${dma[3]}-${dma[2].padStart(2, "0")}-${dma[1].padStart(2, "0")}`;
+      return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null;
+    }
+
+    async function editarPedido(boton) {
+      const id = boton.dataset.id;
+      const cantidad = prompt(`¿Cuántas botellas lleva el pedido #${id}?`, boton.dataset.cantidad);
+      if (cantidad === null) return;
+      const entrega = prompt("¿Fecha de entrega? (día/mes/año)", fecha(boton.dataset.entrega));
+      if (entrega === null) return;
+      const iso = fechaIso(entrega);
+      if (!iso) { avisar("Escribí la fecha como día/mes/año, por ejemplo 20/12/2026.", true); return; }
+      boton.disabled = true;
+      try {
+        const pedido = await enviar("PUT", `/api/pedidos/${id}`, { cantidad: Number(cantidad), fechaEntrega: iso });
+        avisar(`Pedido #${id} actualizado: ${pedido.cantidad} botellas × ${lempiras(pedido.precioUnitario)} = ${lempiras(pedido.total)}.`);
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    }
+
+    async function cancelarPedido(boton) {
+      const id = boton.dataset.id;
+      if (!confirm(`¿Cancelar el pedido #${id} de ${boton.dataset.cliente}? Sus botellas quedan libres para los siguientes de la fila.`)) return;
+      boton.disabled = true;
+      try {
+        await enviar("DELETE", `/api/pedidos/${id}`);
+        avisar(`Pedido #${id} cancelado.`);
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    }
+
+    // Botones de cada pedido (en la lista de pedidos y en Entregas)
     async function accionesDePedido(e) {
       const pago = e.target.closest("button[data-accion='pagar']");
       if (pago) { await registrarPago(pago); return; }
+      const edicion = e.target.closest("button[data-accion='editar']");
+      if (edicion) { await editarPedido(edicion); return; }
+      const cancelacion = e.target.closest("button[data-accion='cancelar']");
+      if (cancelacion) { await cancelarPedido(cancelacion); return; }
       const boton = e.target.closest("button[data-accion='entregar']");
       if (!boton) return;
       const id = boton.dataset.id;
