@@ -3,6 +3,7 @@ package com.casaaurora.negocio;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,6 +48,19 @@ public class PedidoController {
     @PutMapping("/pedidos/{id}/entregar")
     public PedidoVista entregar(@PathVariable Long id) {
         return servicio.entregar(id);
+    }
+
+    /** Cambia botellas y fecha de entrega de un pedido no entregado. */
+    @PutMapping("/pedidos/{id}")
+    public PedidoVista editar(@PathVariable Long id, @Valid @RequestBody EdicionPedido datos) {
+        return servicio.editar(id, datos);
+    }
+
+    /** Cancela un pedido no entregado y sin pagos. Responde 204. */
+    @DeleteMapping("/pedidos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelar(@PathVariable Long id) {
+        servicio.cancelar(id);
     }
 
     /** Clientes en orden alfabético. */
