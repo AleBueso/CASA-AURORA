@@ -79,6 +79,12 @@ public class SolicitudPedido {
     public void rechazar() {
         this.estado = Estado.RECHAZADA;
     }
+    
+    /** El pedido que se creó con esta solicitud fue cancelado: se desvincula y la solicitud queda rechazada. */
+    public void pedidoCancelado() {
+        this.pedido = null;
+        this.estado = Estado.RECHAZADA;
+    }
 
     public Long getId() { return id; }
     public String getNombre() { return nombre; }
