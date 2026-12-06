@@ -176,3 +176,14 @@ Ruth puede corregir desde el panel lo que anotó mal:
 
 Endpoints: `PUT /api/pedidos/{id}`, `DELETE /api/pedidos/{id}` y `DELETE /api/lotes/{id}`.
 Pruebas: `CorreccionesTest`.
+
+## Aviso por Telegram
+
+Cada vez que un cliente envía un pedido desde `/pedir`, a Ruth le llega un mensaje de Telegram con el cliente, las botellas, el total, la fecha de entrega, el comentario y el enlace al panel.
+
+- **Configuración:** variables de entorno en Render, `TELEGRAM_BOT_TOKEN` (token de @BotFather) y `TELEGRAM_CHAT_ID` (chat de Ruth o de un grupo). El token nunca está en el código ni en el repositorio.
+- **Si faltan las variables**, no se envía nada y la app funciona igual (así pasa en desarrollo y en las pruebas).
+- **Envío asíncrono:** el cliente no espera a Telegram, y si Telegram falla la solicitud igual queda guardada.
+- **¿Por qué Telegram y no correo?** Render gratis bloquea los puertos SMTP (25, 465 y 587); Telegram se usa por HTTPS, es gratis y llega al instante al celular.
+- **Diseño:** `SolicitudService` depende de la interfaz `AvisoNuevasSolicitudes`, no de Telegram (principio de inversión de dependencias). Para cambiar a otro canal solo se agrega otra implementación.
+- Pruebas: `AvisoTelegramTest`.
