@@ -107,3 +107,29 @@ Desde la sección **Pedidos** del panel, Ruth puede:
 | `POST` | `/api/pedidos` | `201` con el pedido y su estado |
 | `PUT` | `/api/pedidos/{id}/entregar` | `200` con el pedido entregado |
 | `GET` | `/api/clientes` | Lista de clientes en orden alfabético |
+
+## Pedidos de clientes desde la página pública
+
+Los clientes pueden pedir sin iniciar sesión en **https://casa-aurora-eta.vercel.app/pedir** (enlace para Instagram, Facebook, WhatsApp Business y el código QR de ferias).
+
+1. El cliente escribe su nombre, su WhatsApp, cuántas botellas (1 a 60), la fecha de entrega (hasta 90 días) y un comentario opcional; ve el precio en vivo (L.300, o L.280 desde 7 botellas).
+2. La solicitud llega al panel como **"Por confirmar"**. **No entra a la fila de pedidos** hasta que Ruth la revisa.
+3. Ruth la **acepta** (se crea el pedido con canal *Página web* y entra por orden de llegada) o la **rechaza**. También puede escribirle al cliente por WhatsApp desde la tarjeta.
+
+### Protecciones del formulario público
+| Riesgo | Protección |
+|---|---|
+| Pedidos falsos o de broma que quiten botellas a clientes reales | Confirmación manual de Ruth antes de entrar a la fila |
+| Robots que llenan formularios | Campo trampa (*honeypot*) invisible: si llega con texto, se responde "gracias" pero no se guarda |
+| Envíos masivos | Máximo **5 solicitudes por hora** por visitante (responde `429`) y **3 pendientes** por teléfono |
+| Datos inválidos | Validaciones en el servidor (Bean Validation) además de las del navegador |
+| Ataques desde otros sitios | Token **CSRF** obligatorio; solo `POST /api/publico/solicitudes` es público, el resto de `/api/` exige sesión |
+| Exposición de datos | El cliente nunca ve la lista ni los datos de otros clientes |
+
+### API
+| Método | Ruta | Acceso |
+|---|---|---|
+| `POST` | `/api/publico/solicitudes` | Público (con CSRF) |
+| `GET` | `/api/solicitudes` | Administradora |
+| `PUT` | `/api/solicitudes/{id}/aceptar` | Administradora |
+| `PUT` | `/api/solicitudes/{id}/rechazar` | Administradora |
