@@ -78,7 +78,16 @@ public class LoteService {
         lote.embotellar(fecha, datos.botellas());
         return NegocioService.vista(lotes.save(lote), hoy);
     }
-
+    /** Borra un lote registrado por error; no se permite si ya fue embotellado. */
+    public void eliminar(Long id) {
+        Lote lote = buscar(id);
+        if (lote.getFechaEmbotellado() != null) {
+            throw new ReglaNegocioException("El lote #" + id
+                    + " ya fue embotellado: sus botellas están en bodega o vendidas, no se puede borrar");
+        }
+        lotes.borrarInsumosDelLote(id);
+        lotes.delete(lote);
+    }
     /** Botellas estimadas según la receta: litros × 24 / 19, redondeado hacia abajo. */
     static int botellasEstimadas(BigDecimal litros) {
         return litros.multiply(BOTELLAS_POR_MICRO_LOTE)
