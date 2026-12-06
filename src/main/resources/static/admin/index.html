@@ -37,7 +37,7 @@
     h1 { font-size:1.8rem; margin:0 0 4px; }
     .saludo { font-style:italic; color:var(--vino); margin:0 0 24px; }
 
-    .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+    .kpis { display:grid; grid-template-columns:repeat(5, 1fr); gap:16px; }
     .kpi { background:#fff; border:1px solid var(--linea); border-top:4px solid var(--vino); border-radius:8px; padding:18px; }
     .kpi b { display:block; font-family:var(--titulo); font-size:2.2rem; color:var(--vino); line-height:1.1; }
     .kpi span { font-size:.9rem; }
@@ -87,6 +87,9 @@
     .contador { display:inline-block; min-width:28px; padding:0 8px; border-radius:999px; background:var(--vino); color:var(--crema); font-size:.9rem; text-align:center; }
     .contador[hidden] { display:none; }
     .comentario { font-style:italic; }
+    .cuenta { font-size:.92rem; margin:4px 0 0; }
+    .cuenta .debe { color:var(--vino); font-weight:600; }
+    .cuenta .pagado { color:#1f6b45; font-weight:600; }
 
     @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
@@ -124,6 +127,7 @@
       <div class="kpi"><b id="k-producidas">—</b><span>Botellas producidas</span></div>
       <div class="kpi"><b id="k-lotes">—</b><span>Lotes en proceso</span></div>
       <div class="kpi"><b id="k-pedidos">—</b><span>Pedidos pendientes</span></div>
+      <div class="kpi"><b id="k-cobrar">—</b><span>Por cobrar</span></div>
     </div>
 
     <section>
@@ -315,6 +319,7 @@
           </div>
           <p class="meta">${p.cantidad} botellas × ${lempiras(p.precioUnitario)} = <strong>${lempiras(p.total)}</strong> · pedido ${fecha(p.fechaPedido)} · entrega ${fecha(p.fechaEntrega)}${p.telefono ? ` · ${esc(p.telefono)}` : ""}</p>
           <p class="meta">${esc(p.detalle)}</p>
+          ${lineaCuenta(p)}
           ${botonesPedido(p)}
         </div>`).join("");
     }
@@ -328,8 +333,23 @@
       return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
     }
 
+    // Cuenta de cada pedido (pagado y saldo), según /api/cobros
+    let cuentasPorPedido = {};
+    const debeDe = (p) => Number(cuentasPorPedido[p.id]?.saldo ?? 0);
+
+    function lineaCuenta(p) {
+      const cuenta = cuentasPorPedido[p.id];
+      if (!cuenta) return "";
+      return Number(cuenta.saldo) === 0
+        ? `<p class="cuenta"><span class="pagado">Pagado completo ✓</span></p>`
+        : `<p class="cuenta">Pagado ${lempiras(cuenta.pagado)} · <span class="debe">Debe ${lempiras(cuenta.saldo)}</span></p>`;
+    }
+
     function botonesPedido(p) {
-      if (p.estado === "ENTREGADO") return "";
+      const pagar = debeDe(p) > 0
+        ? `<button class="btn btn-chico" type="button" data-accion="pagar" data-id="${p.id}" data-saldo="${debeDe(p)}">Registrar pago</button>`
+        : "";
+      if (p.estado === "ENTREGADO") return pagar ? `<div class="acciones">${pagar}</div>` : "";
       const whatsapp = enlaceWhatsApp(p);
       const entregar = p.estado === "CUBIERTO"
         ? `<button class="btn btn-vino btn-chico" type="button" data-accion="entregar" data-id="${p.id}" data-cliente="${esc(p.cliente)}">Marcar entregado</button>`
@@ -337,11 +357,43 @@
       const escribir = whatsapp
         ? `<a class="btn btn-whatsapp btn-chico" href="${esc(whatsapp)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>`
         : "";
-      return entregar || escribir ? `<div class="acciones">${entregar}${escribir}</div>` : "";
+      return entregar || escribir || pagar ? `<div class="acciones">${entregar}${pagar}${escribir}</div>` : "";
     }
 
-    // Botón "Marcar entregado" de cada pedido
+    // Forma de pago escrita por Ruth: acepta mayúsculas, minúsculas y "deposito" sin tilde
+    function normalizarForma(texto) {
+      const t = String(texto || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (t.startsWith("tra")) return "Transferencia";
+      if (t.startsWith("dep")) return "Depósito";
+      if (t.startsWith("efe")) return "Efectivo";
+      return texto;
+    }
+
+    async function registrarPago(boton) {
+      const id = boton.dataset.id;
+      const saldo = Number(boton.dataset.saldo);
+      const monto = prompt(`¿Cuánto pagó el cliente del pedido #${id}? Debe ${lempiras(saldo)}.`, String(saldo));
+      if (monto === null) return;
+      const forma = prompt("¿Forma de pago? Efectivo, Transferencia o Depósito", "Efectivo");
+      if (forma === null) return;
+      boton.disabled = true;
+      try {
+        const cuenta = await enviar("POST", `/api/pedidos/${id}/pagos`,
+          { monto: Number(String(monto).replace(/[^0-9.]/g, "")), forma: normalizarForma(forma) });
+        avisar(Number(cuenta.saldo) === 0
+          ? `Pedido #${id}: pagado completo ✓`
+          : `Pago registrado. El pedido #${id} todavía debe ${lempiras(cuenta.saldo)}.`);
+        await cargarTodo();
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    }
+
+    // Botones "Marcar entregado" y "Registrar pago" de cada pedido
     $("lista-pedidos").addEventListener("click", async (e) => {
+      const pago = e.target.closest("button[data-accion='pagar']");
+      if (pago) { await registrarPago(pago); return; }
       const boton = e.target.closest("button[data-accion='entregar']");
       if (!boton) return;
       const id = boton.dataset.id;
@@ -509,11 +561,14 @@
 
     async function cargarTodo() {
       try {
-        const [resumen, lotes, pedidos, solicitudes] = await Promise.all(
-          [api("/api/resumen"), api("/api/lotes"), api("/api/pedidos"), api("/api/solicitudes")]);
+        const [resumen, lotes, pedidos, solicitudes, cobros] = await Promise.all(
+          [api("/api/resumen"), api("/api/lotes"), api("/api/pedidos"), api("/api/solicitudes"), api("/api/cobros")]);
         if (solicitudes.length) {
           resumen.alertas.unshift(`Tenés ${solicitudes.length} solicitud${solicitudes.length === 1 ? "" : "es"} de clientes por confirmar.`);
         }
+        resumen.alertas.push(...cobros.alertas);
+        cuentasPorPedido = Object.fromEntries(cobros.cuentas.map((c) => [c.pedidoId, c]));
+        $("k-cobrar").textContent = lempiras(cobros.porCobrar);
         pintarResumen(resumen);
         pintarLotes(lotes);
         pintarPedidos(pedidos);
