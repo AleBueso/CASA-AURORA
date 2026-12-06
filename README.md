@@ -133,3 +133,23 @@ Los clientes pueden pedir sin iniciar sesión en **https://casa-aurora-eta.verce
 | `GET` | `/api/solicitudes` | Administradora |
 | `PUT` | `/api/solicitudes/{id}/aceptar` | Administradora |
 | `PUT` | `/api/solicitudes/{id}/rechazar` | Administradora |
+
+## Anticipos, pagos y saldos
+
+En cada pedido del panel, Ruth puede **registrar pagos** (anticipos o el pago completo) indicando el monto y la forma de pago: Efectivo, Transferencia o Depósito.
+
+- Cada pedido muestra **"Pagado L.X · Debe L.Y"** o **"Pagado completo ✓"**.
+- La tarjeta **Por cobrar** del resumen suma lo que le deben a Casa Aurora entre todos los pedidos.
+- Si un pedido ya fue **entregado y todavía debe**, aparece una alerta con el saldo pendiente.
+
+### Reglas
+- Se permiten pagos parciales (anticipos); el saldo se actualiza con cada pago.
+- No se puede pagar más de lo que se debe ni registrar pagos en un pedido ya pagado.
+- La fecha del pago no puede ser futura ni anterior a la del pedido.
+
+### API
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `POST` | `/api/pedidos/{id}/pagos` | `201` con la cuenta del pedido (total, pagado, saldo) |
+| `GET` | `/api/pedidos/{id}/pagos` | Pagos del pedido |
+| `GET` | `/api/cobros` | Total por cobrar, cuenta de cada pedido y alertas |
