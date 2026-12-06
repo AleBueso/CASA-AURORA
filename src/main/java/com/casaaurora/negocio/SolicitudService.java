@@ -19,6 +19,7 @@ import com.casaaurora.negocio.Vistas.PedidoVista;
 /**
  * Pedidos que los clientes envían desde la página pública.
  * Nunca entran directo a la fila: Ruth los acepta (se crea el Pedido) o los rechaza.
+ * Cada solicitud nueva se le avisa a Ruth (hoy por Telegram).
  */
 @Service
 @Transactional
@@ -46,14 +47,16 @@ public class SolicitudService {
     private final PedidoService pedidos;
     private final NegocioService negocio;
     private final LimitadorSolicitudes limitador;
+    private final AvisoNuevasSolicitudes aviso;
 
     public SolicitudService(SolicitudRepository solicitudes, PedidoRepository pedidosRepo, PedidoService pedidos,
-                            NegocioService negocio, LimitadorSolicitudes limitador) {
+                            NegocioService negocio, LimitadorSolicitudes limitador, AvisoNuevasSolicitudes aviso) {
         this.solicitudes = solicitudes;
         this.pedidosRepo = pedidosRepo;
         this.pedidos = pedidos;
         this.negocio = negocio;
         this.limitador = limitador;
+        this.aviso = aviso;
     }
 
     /** El cliente envía su pedido desde la página pública. */
@@ -74,8 +77,9 @@ public class SolicitudService {
             throw new ReglaNegocioException("Ya tenés pedidos por confirmar. Casa Aurora te va a escribir pronto por WhatsApp.");
         }
         String comentario = datos.comentario() == null || datos.comentario().isBlank() ? null : datos.comentario().trim();
-        solicitudes.save(new SolicitudPedido(datos.nombre().trim(), telefono, datos.cantidad(), datos.fechaEntrega(),
-                comentario, LocalDateTime.now(HONDURAS)));
+        SolicitudPedido guardada = solicitudes.save(new SolicitudPedido(datos.nombre().trim(), telefono, datos.cantidad(),
+                datos.fechaEntrega(), comentario, LocalDateTime.now(HONDURAS)));
+        aviso.avisar(vista(guardada));
         return recibo;
     }
 
