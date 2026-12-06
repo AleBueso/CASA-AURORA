@@ -65,6 +65,13 @@ public class Pedido {
     public void marcarEntregado() {
         this.entregado = true;
     }
+    
+    /** Cambia la cantidad y la fecha de entrega; el precio se recalcula (L.300 o L.280 desde 7 botellas). */
+    public void editar(int nuevaCantidad, LocalDate nuevaFechaEntrega) {
+        this.cantidad = nuevaCantidad;
+        this.precioUnitario = precioPara(nuevaCantidad);
+        this.fechaEntrega = nuevaFechaEntrega;
+    }
 
     public Long getId() { return id; }
     public Cliente getCliente() { return cliente; }
