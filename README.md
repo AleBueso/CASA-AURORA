@@ -163,3 +163,16 @@ Arriba del panel, el recuadro **Entregas** agrupa los pedidos pendientes según 
 -  **Mañana**: para ir preparándolos.
 
 Cada entrega muestra el cliente, las botellas, si está cubierta con botellas de bodega y si el cliente **debe** algo, con los botones **Marcar entregado**, **Registrar pago** y **Escribir por WhatsApp** para avisarle que su vino va en camino.
+
+## Corregir errores: editar, cancelar y borrar
+
+Ruth puede corregir desde el panel lo que anotó mal:
+
+| Acción | Dónde | Reglas |
+|---|---|---|
+| **Editar pedido** | Botón *Editar* en Pedidos y Entregas | Cambia botellas y fecha de entrega; el precio se recalcula (L.300, o L.280 desde 7). No se puede si ya fue entregado ni si el nuevo total queda por debajo de lo ya pagado. |
+| **Cancelar pedido** | Botón *Cancelar pedido* | Sus botellas quedan libres para los siguientes de la fila. No se puede si ya fue entregado o si tiene pagos registrados. Si vino de la página `/pedir`, su solicitud queda como rechazada. |
+| **Borrar lote** | Botón *Borrar lote* en Lotes | Solo para lotes registrados por error que todavía no se embotellaron. |
+
+Endpoints: `PUT /api/pedidos/{id}`, `DELETE /api/pedidos/{id}` y `DELETE /api/lotes/{id}`.
+Pruebas: `CorreccionesTest`.
