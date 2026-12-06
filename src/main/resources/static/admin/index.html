@@ -83,6 +83,10 @@
     .btn-chico { padding:6px 12px; font-size:.75rem; }
     .btn-whatsapp { background:#e2efe0; color:#1f5e2c; }
     .btn-whatsapp:hover { background:#cfe5cb; }
+    .POR_CONFIRMAR { background:#fdefd6; color:#8a5300; }
+    .contador { display:inline-block; min-width:28px; padding:0 8px; border-radius:999px; background:var(--vino); color:var(--crema); font-size:.9rem; text-align:center; }
+    .contador[hidden] { display:none; }
+    .comentario { font-style:italic; }
 
     @media (max-width: 860px) { .kpis, .formulario { grid-template-columns:repeat(2, 1fr); } }
     @media (max-width: 480px) {
@@ -107,6 +111,7 @@
   <nav>
     <a href="#resumen" class="activo">Resumen</a>
     <a href="#lotes">Lotes</a>
+    <a href="#solicitudes">Solicitudes</a>
     <a href="#pedidos">Pedidos</a>
   </nav>
 
@@ -143,6 +148,11 @@
         <p class="ayuda" id="estimado-lote">Receta estándar: 8 días de fermentación y 3 de reposo. Cada 19 L rinden 24 botellas.</p>
       </form>
       <div id="lista-lotes" class="lista"><div class="vacio">Cargando…</div></div>
+    </section>
+
+    <section id="solicitudes">
+      <h2>Solicitudes de clientes por confirmar <span id="n-solicitudes" class="contador" hidden></span></h2>
+      <div id="lista-solicitudes" class="lista"><div class="vacio">Cargando…</div></div>
     </section>
 
     <section id="pedidos">
@@ -347,6 +357,61 @@
       }
     });
 
+    // ---------- Solicitudes de clientes (página pública /pedir.html) ----------
+    const fechaHora = (iso) => { if (!iso) return "—"; const [f, h] = iso.split("T"); return `${fecha(f)} ${h.slice(0, 5)}`; };
+
+    function pintarSolicitudes(solicitudes) {
+      $("n-solicitudes").textContent = solicitudes.length;
+      $("n-solicitudes").hidden = solicitudes.length === 0;
+      if (!solicitudes.length) {
+        $("lista-solicitudes").innerHTML = `<div class="vacio">No hay solicitudes nuevas. Los clientes pueden pedir en /pedir.html</div>`;
+        return;
+      }
+      $("lista-solicitudes").innerHTML = solicitudes.map((s) => {
+        const whatsapp = enlaceWhatsApp({ cliente: s.nombre, telefono: s.telefono, cantidad: s.cantidad, fechaEntrega: s.fechaEntrega });
+        return `
+        <div class="item">
+          <div class="cab">
+            <span><strong>Solicitud #${s.id} · ${esc(s.nombre)}</strong> <span class="tag">Página web</span></span>
+            <span class="chip POR_CONFIRMAR">Por confirmar</span>
+          </div>
+          <p class="meta">${s.cantidad} botella${s.cantidad === 1 ? "" : "s"} × ${lempiras(s.precioUnitario)} = <strong>${lempiras(s.total)}</strong> · entrega ${fecha(s.fechaEntrega)} · ${esc(s.telefono)}</p>
+          <p class="meta">Recibida el ${fechaHora(s.recibidaEn)}${s.comentario ? ` · <span class="comentario">"${esc(s.comentario)}"</span>` : ""}</p>
+          <div class="acciones">
+            <button class="btn btn-vino btn-chico" type="button" data-accion="aceptar" data-id="${s.id}" data-cliente="${esc(s.nombre)}">Aceptar</button>
+            <button class="btn btn-chico" type="button" data-accion="rechazar" data-id="${s.id}" data-cliente="${esc(s.nombre)}">Rechazar</button>
+            ${whatsapp ? `<a class="btn btn-whatsapp btn-chico" href="${esc(whatsapp)}" target="_blank" rel="noopener">Escribir por WhatsApp</a>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // Botones Aceptar / Rechazar de cada solicitud
+    $("lista-solicitudes").addEventListener("click", async (e) => {
+      const boton = e.target.closest("button[data-accion]");
+      if (!boton) return;
+      const id = boton.dataset.id;
+      const acepta = boton.dataset.accion === "aceptar";
+      const pregunta = acepta
+        ? `¿Aceptar la solicitud #${id} de ${boton.dataset.cliente}? Entra a la fila de pedidos por orden de llegada.`
+        : `¿Rechazar la solicitud #${id} de ${boton.dataset.cliente}?`;
+      if (!confirm(pregunta)) return;
+      boton.disabled = true;
+      try {
+        if (acepta) {
+          const pedido = await enviar("PUT", `/api/solicitudes/${id}/aceptar`, {});
+          avisar(`Solicitud aceptada: ahora es el pedido #${pedido.id} (${nombreEstado(pedido.estado)}).`);
+        } else {
+          await enviar("PUT", `/api/solicitudes/${id}/rechazar`, {});
+          avisar(`Solicitud #${id} rechazada.`);
+        }
+        await Promise.all([cargarTodo(), cargarClientes()]);
+      } catch (error) {
+        avisar(error.message, true);
+        boton.disabled = false;
+      }
+    });
+
     // Formulario: registrar un lote nuevo
     const formLote = $("form-lote");
     const hoyIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Tegucigalpa" });
@@ -444,10 +509,15 @@
 
     async function cargarTodo() {
       try {
-        const [resumen, lotes, pedidos] = await Promise.all([api("/api/resumen"), api("/api/lotes"), api("/api/pedidos")]);
+        const [resumen, lotes, pedidos, solicitudes] = await Promise.all(
+          [api("/api/resumen"), api("/api/lotes"), api("/api/pedidos"), api("/api/solicitudes")]);
+        if (solicitudes.length) {
+          resumen.alertas.unshift(`Tenés ${solicitudes.length} solicitud${solicitudes.length === 1 ? "" : "es"} de clientes por confirmar.`);
+        }
         pintarResumen(resumen);
         pintarLotes(lotes);
         pintarPedidos(pedidos);
+        pintarSolicitudes(solicitudes);
       } catch (e) {
         console.warn(e);
       }
