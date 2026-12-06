@@ -153,3 +153,13 @@ En cada pedido del panel, Ruth puede **registrar pagos** (anticipos o el pago co
 | `POST` | `/api/pedidos/{id}/pagos` | `201` con la cuenta del pedido (total, pagado, saldo) |
 | `GET` | `/api/pedidos/{id}/pagos` | Pagos del pedido |
 | `GET` | `/api/cobros` | Total por cobrar, cuenta de cada pedido y alertas |
+
+## Entregas del día
+
+Arriba del panel, el recuadro **Entregas** agrupa los pedidos pendientes según su fecha de entrega:
+
+-  **Atrasadas**: la fecha ya pasó y el pedido no se ha entregado.
+-  **Hoy**: hay que entregarlos hoy.
+-  **Mañana**: para ir preparándolos.
+
+Cada entrega muestra el cliente, las botellas, si está cubierta con botellas de bodega y si el cliente **debe** algo, con los botones **Marcar entregado**, **Registrar pago** y **Escribir por WhatsApp** para avisarle que su vino va en camino.
