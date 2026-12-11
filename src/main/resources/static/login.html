@@ -65,8 +65,20 @@
     const salida = document.getElementById("salida");
     const boton = document.getElementById("entrar");
     const form = document.getElementById("form-login");
+    const parametros = new URLSearchParams(location.search);
 
-    if (new URLSearchParams(location.search).has("logout")) salida.style.display = "block";
+    if (parametros.has("logout")) salida.style.display = "block";
+
+    // Después de iniciar sesión puede ir directo a una sección del panel: /login?ir=lotes
+    // Solo se aceptan secciones conocidas, para no redirigir a ningún sitio externo
+    const SECCIONES = ["resumen", "entregas", "lotes", "solicitudes", "pedidos"];
+    const ir = parametros.get("ir");
+    const destino = "/admin" + (SECCIONES.includes(ir) ? "#" + ir : "");
+
+    // Si ya hay una sesión abierta, entra directo sin volver a pedir la contraseña
+    fetch("/api/yo", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => { if (r.ok) location.href = destino; })
+      .catch(() => {});
 
     // Token CSRF de seguridad para que el formulario se pueda enviar
     function cargarCsrf() {
@@ -96,7 +108,7 @@
           headers: { "Accept": "application/json" }
         });
         if (r.ok) {
-          location.href = "/admin";
+          location.href = destino;
           return;
         }
         error.style.display = "block";
