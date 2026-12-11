@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa Aurora · Presentación del producto</title>
+  <meta name="description" content="Presentación y manual de uso de Casa Aurora: sistema web de lotes, pedidos, cobros y entregas para un emprendimiento de vino artesanal de flor de Jamaica en Danlí, Honduras.">
+  <meta name="author" content="Alejandra Bueso">
+  <meta name="verificacion" content="LEARN-CAP-1E72416E">
+  <meta name="theme-color" content="#621A29">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23621A29%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2728%27 text-anchor=%27middle%27 fill=%27%23E6D3A1%27 font-family=%27Georgia%27%3ECA%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --arena:#E6D3A1; --crema:#FBF6EA; --carbon:#192023; --vino:#621A29; --vino-2:#7A2236; --gris:#5E5A50; --linea:#e3d6b3;
+      --verde:#1f6b45; --ambar:#8a5300; --azul:#2f4a8a;
+      --titulo:"Oswald", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      --texto:Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:var(--texto); background:var(--crema); color:var(--carbon); line-height:1.7; font-size:17px; }
+    h1, h2, h3, .marca, .btn, nav a, .etiqueta { font-family:var(--titulo); letter-spacing:.03em; }
+    h2 { font-size:1.9rem; text-transform:uppercase; margin:0 0 6px; color:var(--vino); }
+    h3 { font-size:1.15rem; margin:0 0 6px; }
+    a { color:var(--vino); }
+    img, svg { max-width:100%; height:auto; }
+
+    header { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:12px;
+             padding:10px 24px; background:var(--carbon); }
+    .marca { display:flex; align-items:center; gap:10px; color:var(--arena); font-size:1.2rem; font-weight:600; text-decoration:none; text-transform:uppercase; }
+    .marca .logo { width:40px; height:40px; background:var(--crema); border-radius:50%; padding:3px; }
+    nav { display:flex; gap:2px; overflow-x:auto; }
+    nav a { color:var(--crema); text-decoration:none; font-size:.82rem; text-transform:uppercase; padding:8px 10px; border-radius:4px; white-space:nowrap; opacity:.85; }
+    nav a:hover { background:var(--vino); opacity:1; }
+
+    .hero { background:linear-gradient(135deg, var(--vino) 0%, #3d0f19 100%); color:var(--crema); padding:64px 24px 72px; }
+    .hero-contenido { max-width:1040px; margin:0 auto; display:grid; grid-template-columns:1.3fr 1fr; gap:40px; align-items:center; }
+    .hero h1 { font-size:2.7rem; line-height:1.15; margin:0 0 14px; text-transform:uppercase; }
+    .hero p { font-size:1.12rem; margin:0 0 22px; color:#f3e7cf; }
+    .etiqueta { display:inline-block; background:var(--arena); color:var(--carbon); padding:3px 12px; border-radius:999px; font-size:.8rem; text-transform:uppercase; margin-bottom:14px; }
+    .botones { display:flex; gap:12px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:12px 22px; border-radius:6px; text-decoration:none; text-transform:uppercase; font-size:.9rem; font-weight:600; }
+    .btn.arena { background:var(--arena); color:var(--carbon); }
+    .btn.borde { border:2px solid var(--arena); color:var(--arena); }
+    .btn:hover { filter:brightness(1.08); }
+
+    main section { padding:56px 24px; }
+    main section:nth-of-type(even) { background:#fff; }
+    .contenedor { max-width:1040px; margin:0 auto; }
+    .intro { color:var(--gris); font-style:italic; margin:0 0 26px; font-size:1.05rem; }
+    .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+    .grid.dos { grid-template-columns:repeat(2, 1fr); }
+    .card { background:var(--crema); border:1px solid var(--linea); border-top:4px solid var(--vino); border-radius:8px; padding:18px; }
+    main section:nth-of-type(odd) .card { background:#fff; }
+    .card p { margin:0; }
+    .numero { font-family:var(--titulo); font-size:2.2rem; color:var(--vino); line-height:1; display:block; margin-bottom:4px; }
+    .figura { background:#fff; border:1px solid var(--linea); border-radius:10px; padding:14px; margin:26px 0 8px; }
+    .pie { text-align:center; font-size:.88rem; color:var(--gris); font-style:italic; margin:0 0 10px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; font-size:.95rem; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--linea); vertical-align:top; }
+    th { background:var(--carbon); color:var(--arena); font-family:var(--titulo); text-transform:uppercase; font-weight:500; letter-spacing:.04em; font-size:.85rem; }
+    .tabla { overflow-x:auto; }
+    ol.pasos { counter-reset:paso; list-style:none; padding:0; margin:0; display:grid; gap:14px; }
+    ol.pasos li { counter-increment:paso; position:relative; background:#fff; border:1px solid var(--linea); border-radius:8px; padding:14px 16px 14px 64px; }
+    ol.pasos li::before { content:counter(paso); position:absolute; left:16px; top:14px; width:34px; height:34px; border-radius:50%;
+                          background:var(--vino); color:var(--crema); font-family:var(--titulo); display:grid; place-items:center; font-size:1.05rem; }
+    ol.pasos li p { margin:4px 0 0; }
+    .nota { background:#fdefd6; border-left:4px solid #c99a2e; padding:12px 16px; border-radius:6px; margin:20px 0 0; }
+    code { background:#f2eadb; padding:1px 6px; border-radius:4px; font-size:.9em; }
+    .autor { display:flex; gap:22px; align-items:center; }
+    .autor .foto { width:110px; height:110px; border-radius:50%; background:var(--crema); padding:6px; border:3px solid var(--arena); flex-shrink:0; }
+    .verificacion { font-family:var(--titulo); letter-spacing:.06em; background:var(--carbon); color:var(--arena); padding:4px 10px; border-radius:4px; }
+    footer { background:var(--carbon); color:#cfc5ad; text-align:center; padding:28px 24px; font-size:.9rem; }
+    footer a { color:var(--arena); }
+
+    @media (max-width: 860px) {
+      .hero-contenido { grid-template-columns:1fr; }
+      .hero h1 { font-size:2rem; }
+      .grid, .grid.dos { grid-template-columns:1fr; }
+      nav { display:none; }
+    }
+    @media (max-width: 480px) {
+      body { font-size:16px; }
+      main section { padding:40px 16px; }
+      .autor { flex-direction:column; text-align:center; }
+      ol.pasos li { padding-left:56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="marca" href="#inicio"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Monograma de Casa Aurora"><circle cx="32" cy="32" r="31" fill="#FBF6EA"/><circle cx="32" cy="32" r="26" fill="none" stroke="#621A29" stroke-width="2"/><text x="32" y="41" font-size="24" text-anchor="middle" fill="#621A29" font-family="Georgia, serif">CA</text></svg><span>Casa Aurora</span></a>
+    <nav aria-label="Secciones">
+      <a href="#problema">Problema</a>
+      <a href="#solucion">Solución</a>
+      <a href="#funcionalidades">Funcionalidades</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#tecnologias">Tecnologías</a>
+      <a href="#manual">Manual</a>
+      <a href="#cliente">Cliente</a>
+      <a href="#autor">Autor</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="inicio">
+    <div class="hero-contenido">
+      <div>
+        <span class="etiqueta">Vino artesanal de flor de Jamaica · Danlí, Honduras</span>
+        <h1>Cada botella, para quien la pidió primero</h1>
+        <p>Casa Aurora es un sistema web que une la producción y las ventas de un emprendimiento de vino artesanal: controla los lotes que fermentan, reparte las botellas por orden de llegada, recibe pedidos de clientes desde el celular, lleva los anticipos y avisa por Telegram cuando entra un pedido nuevo.</p>
+        <div class="botones">
+          <a class="btn arena" href="https://casa-aurora-eta.vercel.app/">Ver el producto en vivo</a>
+          <a class="btn borde" href="https://casa-aurora-eta.vercel.app/pedir">Hacer un pedido</a>
+          <a class="btn borde" href="https://github.com/AleBueso/CASA-AURORA">Repositorio</a>
+        </div>
+      </div>
+      <!-- Visual 1: el panel en un celular -->
+      <svg viewBox="0 0 300 380" role="img" aria-label="Vista del panel de Casa Aurora en un celular">
+        <rect x="55" y="6" width="190" height="368" rx="26" fill="#192023"/>
+        <rect x="65" y="22" width="170" height="336" rx="16" fill="#FBF6EA"/>
+        <rect x="65" y="22" width="170" height="38" rx="16" fill="#192023"/>
+        <rect x="65" y="44" width="170" height="16" fill="#192023"/>
+        <circle cx="84" cy="41" r="10" fill="#FBF6EA"/>
+        <text x="80" y="45" font-family="Georgia" font-size="10" fill="#621A29" font-weight="bold">CA</text>
+        <text x="100" y="45" font-family="Arial Narrow, Arial" font-size="11" fill="#E6D3A1" font-weight="bold">CASA AURORA</text>
+        <rect x="65" y="60" width="170" height="20" fill="#621A29"/>
+        <text x="74" y="74" font-family="Arial" font-size="8" fill="#FBF6EA">RESUMEN  ENTREGAS  LOTES  PEDIDOS</text>
+        <g font-family="Arial Narrow, Arial">
+          <rect x="74" y="90" width="72" height="50" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <rect x="74" y="90" width="72" height="4" fill="#621A29"/>
+          <text x="82" y="118" font-size="20" fill="#621A29" font-weight="bold">62</text>
+          <text x="82" y="132" font-size="8" fill="#192023">Botellas disponibles</text>
+          <rect x="154" y="90" width="72" height="50" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <rect x="154" y="90" width="72" height="4" fill="#621A29"/>
+          <text x="162" y="118" font-size="20" fill="#621A29" font-weight="bold">5</text>
+          <text x="162" y="132" font-size="8" fill="#192023">Pedidos pendientes</text>
+          <rect x="74" y="148" width="72" height="50" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <rect x="74" y="148" width="72" height="4" fill="#621A29"/>
+          <text x="82" y="176" font-size="20" fill="#621A29" font-weight="bold">3</text>
+          <text x="82" y="190" font-size="8" fill="#192023">Lotes en proceso</text>
+          <rect x="154" y="148" width="72" height="50" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <rect x="154" y="148" width="72" height="4" fill="#621A29"/>
+          <text x="162" y="176" font-size="15" fill="#621A29" font-weight="bold">L.4,960</text>
+          <text x="162" y="190" font-size="8" fill="#192023">Por cobrar</text>
+        </g>
+        <rect x="74" y="208" width="152" height="30" rx="5" fill="#f6dcdf"/>
+        <rect x="74" y="208" width="3" height="30" fill="#621A29"/>
+        <text x="82" y="221" font-family="Arial" font-size="7.5" fill="#192023">Tenés 2 solicitudes de clientes</text>
+        <text x="82" y="232" font-family="Arial" font-size="7.5" fill="#192023">por confirmar.</text>
+        <g font-family="Arial">
+          <rect x="74" y="246" width="152" height="48" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <text x="82" y="262" font-size="8.5" fill="#192023" font-weight="bold">#6 · Tienda La Esquina</text>
+          <rect x="178" y="253" width="42" height="12" rx="6" fill="#ddf2e6"/>
+          <text x="182" y="262" font-size="6.5" fill="#1f6b45">CUBIERTO</text>
+          <text x="82" y="276" font-size="7" fill="#5E5A50">18 botellas × L.280 = L.5,040</text>
+          <rect x="82" y="281" width="40" height="9" rx="3" fill="#621A29"/>
+          <rect x="126" y="281" width="34" height="9" rx="3" fill="#E6D3A1"/>
+          <rect x="164" y="281" width="34" height="9" rx="3" fill="#e2efe0"/>
+          <rect x="74" y="300" width="152" height="48" rx="6" fill="#fff" stroke="#e3d6b3"/>
+          <text x="82" y="316" font-size="8.5" fill="#192023" font-weight="bold">#7 · Ana Martínez</text>
+          <rect x="174" y="307" width="46" height="12" rx="6" fill="#e4e9f8"/>
+          <text x="177" y="316" font-size="6.5" fill="#2f4a8a">RESERVADO</text>
+          <text x="82" y="330" font-size="7" fill="#5E5A50">8 botellas · del lote #5 (listo el 14/12)</text>
+          <text x="82" y="341" font-size="7" fill="#621A29" font-weight="bold">Debe L.1,240</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. PROBLEMA -->
+    <section id="problema">
+      <div class="contenedor">
+        <h2>El problema</h2>
+        <p class="intro">Un negocio que crece, pero que se lleva en un cuaderno.</p>
+        <p>Casa Aurora produce vino artesanal de flor de Jamaica en Danlí, El Paraíso, desde 2019. Trabaja en micro lotes de 19 litros que rinden unas 24 botellas cada uno; cada lote fermenta ocho días y reposa tres antes de embotellarse, y puede haber hasta seis lotes al mismo tiempo. Las ventas llegan por WhatsApp, Instagram, Facebook, recomendaciones y ferias de emprendedores: unas noventa botellas al mes, y más de ciento cincuenta en temporada navideña.</p>
+        <p>Antes del sistema, los pedidos se anotaban en un cuaderno o en el celular, solo cuando había uno a mano. Eso causaba tres problemas concretos:</p>
+        <div class="grid">
+          <div class="card"><span class="numero">1</span><h3>Pedidos olvidados</h3><p>Encargos y fechas de entrega que se perdían entre mensajes de distintas redes sociales.</p></div>
+          <div class="card"><span class="numero">2</span><h3>Orden injusto</h3><p>Sin orden de llegada, a veces se entregaba vino a quien pidió después y se quedaba sin botellas quien pidió primero.</p></div>
+          <div class="card"><span class="numero">20</span><h3>Minutos por consulta</h3><p>Saber cuántas botellas había disponibles, cuántas estaban comprometidas y cuándo salía el próximo lote tomaba unos veinte minutos de revisar notas.</p></div>
+        </div>
+        <p style="margin-top:20px">A eso se sumaban los anticipos: clientes que pagaban una parte y el resto al recibir, sin un registro claro de quién debía cuánto.</p>
+      </div>
+    </section>
+
+    <!-- 2. SOLUCIÓN -->
+    <section id="solucion">
+      <div class="contenedor">
+        <h2>La solución</h2>
+        <p class="intro">Producción y ventas conectadas en un solo lugar, desde el celular.</p>
+        <p>Casa Aurora es una aplicación web instalable en el celular (PWA) con dos caras. La <strong>página pública</strong> permite que cualquier cliente pida botellas desde un enlace corto o un código QR, sin crear cuenta. El <strong>panel privado</strong>, protegido con usuario y contraseña, es donde la dueña registra los lotes, revisa la fila de pedidos, confirma las solicitudes, cobra y entrega.</p>
+        <p>La idea central es la <strong>asignación por orden de llegada</strong>: el sistema ordena los pedidos por el momento en que se anotaron y les reparte primero las botellas que ya están en bodega y después las de los lotes que todavía fermentan. Así cada pedido muestra uno de tres estados, que se recalculan solos cada vez que cambia algo:</p>
+        <!-- Visual 2: asignación por orden de llegada -->
+        <div class="figura">
+          <svg viewBox="0 0 900 250" role="img" aria-label="Diagrama de la asignación de botellas por orden de llegada">
+            <g font-family="Arial, sans-serif">
+              <rect x="10" y="20" width="200" height="90" rx="10" fill="#ddf2e6" stroke="#1f6b45"/>
+              <text x="110" y="52" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f6b45">Bodega</text>
+              <text x="110" y="76" text-anchor="middle" font-size="13" fill="#192023">Botellas embotelladas</text>
+              <text x="110" y="96" text-anchor="middle" font-size="13" fill="#192023">y no entregadas</text>
+              <rect x="10" y="140" width="200" height="90" rx="10" fill="#e4e9f8" stroke="#2f4a8a"/>
+              <text x="110" y="172" text-anchor="middle" font-size="16" font-weight="bold" fill="#2f4a8a">Lotes en proceso</text>
+              <text x="110" y="196" text-anchor="middle" font-size="13" fill="#192023">Botellas estimadas</text>
+              <text x="110" y="216" text-anchor="middle" font-size="13" fill="#192023">(litros × 24 ÷ 19)</text>
+              <path d="M215 65 L320 110 M215 185 L320 140" stroke="#621A29" stroke-width="3" fill="none"/>
+              <rect x="325" y="85" width="210" height="80" rx="10" fill="#621A29"/>
+              <text x="430" y="118" text-anchor="middle" font-size="16" font-weight="bold" fill="#FBF6EA">Fila de pedidos</text>
+              <text x="430" y="142" text-anchor="middle" font-size="13" fill="#E6D3A1">del más antiguo al más nuevo</text>
+              <path d="M540 125 L600 125" stroke="#621A29" stroke-width="3"/>
+              <polygon points="600,118 614,125 600,132" fill="#621A29"/>
+              <rect x="620" y="20" width="270" height="62" rx="10" fill="#ddf2e6"/>
+              <text x="636" y="46" font-size="15" font-weight="bold" fill="#1f6b45">CUBIERTO</text>
+              <text x="636" y="68" font-size="12.5" fill="#192023">Sus botellas ya están en bodega</text>
+              <rect x="620" y="94" width="270" height="62" rx="10" fill="#e4e9f8"/>
+              <text x="636" y="120" font-size="15" font-weight="bold" fill="#2f4a8a">RESERVADO</text>
+              <text x="636" y="142" font-size="12.5" fill="#192023">Saldrá de un lote que está en proceso</text>
+              <rect x="620" y="168" width="270" height="62" rx="10" fill="#f6dcdf"/>
+              <text x="636" y="194" font-size="15" font-weight="bold" fill="#7a1a2a">SIN PRODUCCIÓN</text>
+              <text x="636" y="216" font-size="12.5" fill="#192023">Hay que iniciar un lote nuevo</text>
+            </g>
+          </svg>
+        </div>
+        <p class="pie">Figura 2. Las botellas se reparten primero desde bodega y luego desde los lotes en proceso, siempre respetando el orden de llegada.</p>
+        <p>Además, si un pedido tiene fecha de entrega anterior al día en que estará listo su lote, el sistema lo marca <strong>en riesgo</strong> y genera una alerta para que la dueña avise al cliente con tiempo.</p>
+      </div>
+    </section>
+
+    <!-- 3. FUNCIONALIDADES -->
+    <section id="funcionalidades">
+      <div class="contenedor">
+        <h2>Funcionalidades</h2>
+        <p class="intro">Todo lo que hoy hace el sistema, ya publicado y en uso.</p>
+        <div class="grid">
+          <div class="card"><h3>Control de lotes</h3><p>Registro con fecha y litros; calcula las botellas estimadas y el estado del día (fermentando, reposando, listo o embotellado). Permite alargar la fermentación por temperatura, embotellar con las botellas reales y borrar un lote anotado por error.</p></div>
+          <div class="card"><h3>Pedidos y reservas</h3><p>Cliente, teléfono, canal, botellas y fecha de entrega. El precio se calcula solo: L.300 por botella, o L.280 desde siete botellas. Autocompleta clientes conocidos y permite editar o cancelar con reglas claras.</p></div>
+          <div class="card"><h3>Pedidos desde la web</h3><p>Página pública <code>/pedir</code> con vista previa del total. Las solicitudes no entran directo a la fila: la dueña las acepta o rechaza. Protegida con campo trampa contra robots, límite por hora y por teléfono, y token CSRF.</p></div>
+          <div class="card"><h3>Anticipos y saldos</h3><p>Registro de pagos en efectivo, transferencia o depósito. Muestra cuánto pagó y cuánto debe cada pedido, el total por cobrar del negocio y una alerta si se entregó un pedido con saldo pendiente.</p></div>
+          <div class="card"><h3>Entregas del día</h3><p>Recuadros de entregas atrasadas, de hoy y de mañana, con el saldo de cada cliente, el botón para marcar entregado y un enlace directo para escribirle por WhatsApp con un mensaje ya redactado.</p></div>
+          <div class="card"><h3>Aviso por Telegram</h3><p>Cada vez que un cliente pide desde la página, a la dueña le llega al instante un mensaje con el nombre, las botellas, el total, la fecha y el enlace al panel.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARQUITECTURA -->
+    <section id="arquitectura">
+      <div class="contenedor">
+        <h2>Arquitectura</h2>
+        <p class="intro">Un monolito por capas, sencillo de mantener y gratis de hospedar.</p>
+        <!-- Visual 3: arquitectura -->
+        <div class="figura">
+          <svg viewBox="0 0 900 330" role="img" aria-label="Diagrama de arquitectura de Casa Aurora">
+            <defs>
+              <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#621A29"/>
+              </marker>
+            </defs>
+            <g font-family="Arial, sans-serif" font-size="13">
+              <rect x="10" y="40" width="150" height="60" rx="10" fill="#FBF6EA" stroke="#621A29"/>
+              <text x="85" y="66" text-anchor="middle" font-weight="bold">Cliente</text>
+              <text x="85" y="86" text-anchor="middle" fill="#5E5A50">/pedir en el celular</text>
+              <rect x="10" y="200" width="150" height="60" rx="10" fill="#FBF6EA" stroke="#621A29"/>
+              <text x="85" y="226" text-anchor="middle" font-weight="bold">Ruth (dueña)</text>
+              <text x="85" y="246" text-anchor="middle" fill="#5E5A50">Panel /admin (PWA)</text>
+              <rect x="210" y="120" width="130" height="60" rx="10" fill="#192023"/>
+              <text x="275" y="146" text-anchor="middle" font-weight="bold" fill="#E6D3A1">Vercel</text>
+              <text x="275" y="166" text-anchor="middle" fill="#FBF6EA">dominio y proxy</text>
+              <line x1="160" y1="70" x2="210" y2="135" stroke="#621A29" stroke-width="2" marker-end="url(#flecha)"/>
+              <line x1="160" y1="230" x2="210" y2="165" stroke="#621A29" stroke-width="2" marker-end="url(#flecha)"/>
+              <rect x="380" y="20" width="300" height="280" rx="12" fill="#fff" stroke="#621A29" stroke-width="2"/>
+              <text x="530" y="44" text-anchor="middle" font-weight="bold" fill="#621A29">Render · Spring Boot (Docker)</text>
+              <rect x="400" y="58" width="260" height="40" rx="6" fill="#f6dcdf"/>
+              <text x="530" y="83" text-anchor="middle">Spring Security · sesión + CSRF</text>
+              <rect x="400" y="108" width="260" height="40" rx="6" fill="#FBF6EA" stroke="#e3d6b3"/>
+              <text x="530" y="133" text-anchor="middle">Controladores REST /api</text>
+              <rect x="400" y="158" width="260" height="40" rx="6" fill="#FBF6EA" stroke="#e3d6b3"/>
+              <text x="530" y="183" text-anchor="middle">Servicios: reglas del negocio</text>
+              <rect x="400" y="208" width="260" height="40" rx="6" fill="#FBF6EA" stroke="#e3d6b3"/>
+              <text x="530" y="233" text-anchor="middle">Repositorios JPA</text>
+              <rect x="400" y="258" width="260" height="30" rx="6" fill="#E6D3A1"/>
+              <text x="530" y="278" text-anchor="middle">HTML, CSS y JS estáticos</text>
+              <line x1="340" y1="150" x2="380" y2="150" stroke="#621A29" stroke-width="2" marker-end="url(#flecha)"/>
+              <rect x="730" y="200" width="160" height="70" rx="10" fill="#e4e9f8" stroke="#2f4a8a"/>
+              <text x="810" y="228" text-anchor="middle" font-weight="bold" fill="#2f4a8a">Neon PostgreSQL</text>
+              <text x="810" y="250" text-anchor="middle" fill="#192023">datos permanentes</text>
+              <line x1="660" y1="228" x2="730" y2="232" stroke="#621A29" stroke-width="2" marker-end="url(#flecha)"/>
+              <rect x="730" y="60" width="160" height="70" rx="10" fill="#ddf2e6" stroke="#1f6b45"/>
+              <text x="810" y="88" text-anchor="middle" font-weight="bold" fill="#1f6b45">Telegram Bot API</text>
+              <text x="810" y="110" text-anchor="middle" fill="#192023">aviso de solicitudes</text>
+              <line x1="660" y1="178" x2="730" y2="105" stroke="#621A29" stroke-width="2" marker-end="url(#flecha)"/>
+            </g>
+          </svg>
+        </div>
+        <p class="pie">Figura 3. Vercel recibe las visitas y las envía al backend en Render, que guarda los datos en Neon y avisa por Telegram.</p>
+        <p>El backend sigue una arquitectura por capas. Los <strong>controladores</strong> solo reciben y validan las peticiones con Bean Validation; los <strong>servicios</strong> concentran las reglas del negocio (precios, orden de llegada, saldos, qué se puede editar o borrar); los <strong>repositorios</strong> de Spring Data JPA hablan con la base de datos. Un manejador global convierte los errores en mensajes claros en español con su código HTTP: 400 cuando se rompe una regla, 404 cuando algo no existe y 429 cuando alguien envía demasiadas solicitudes.</p>
+        <p>Las decisiones importantes quedaron documentadas en registros de decisiones de arquitectura (ADR): la persistencia, la autenticación con un único usuario administrador, el cambio a Neon PostgreSQL en producción y la seguridad del formulario público. El aviso por Telegram aplica el principio de inversión de dependencias: el servicio de solicitudes depende de una interfaz, así que el canal se puede cambiar sin tocar la lógica.</p>
+      </div>
+    </section>
+
+    <!-- 5. TECNOLOGÍAS -->
+    <section id="tecnologias">
+      <div class="contenedor">
+        <h2>Tecnologías</h2>
+        <p class="intro">Herramientas gratuitas, maduras y fáciles de mantener.</p>
+        <div class="tabla">
+          <table>
+            <tr><th>Capa</th><th>Tecnología</th><th>Para qué se usa</th></tr>
+            <tr><td>Backend</td><td>Java 17 · Spring Boot 4</td><td>API REST, reglas del negocio y servidor web.</td></tr>
+            <tr><td>Datos</td><td>Spring Data JPA · H2 · PostgreSQL (Neon)</td><td>H2 en memoria para desarrollo y pruebas; Neon PostgreSQL en producción.</td></tr>
+            <tr><td>Seguridad</td><td>Spring Security</td><td>Inicio de sesión, protección CSRF y acceso solo para la dueña.</td></tr>
+            <tr><td>Frontend</td><td>HTML, CSS y JavaScript sin frameworks · PWA</td><td>Panel y página pública ligeros, instalables en el celular.</td></tr>
+            <tr><td>Pruebas</td><td>JUnit 5 · Spring Boot Test · JaCoCo</td><td>Pruebas de servicios y de la API, con reporte de cobertura.</td></tr>
+            <tr><td>Integración continua</td><td>GitHub Actions</td><td>Corre <code>./mvnw verify</code> en cada pull request.</td></tr>
+            <tr><td>Despliegue</td><td>Docker · Render · Vercel</td><td>Render ejecuta la app; Vercel da el dominio y reenvía las visitas.</td></tr>
+            <tr><td>Avisos</td><td>Telegram Bot API</td><td>Mensaje inmediato cuando llega una solicitud.</td></tr>
+            <tr><td>Monitoreo</td><td>UptimeRobot</td><td>Revisa <code>/api/health</code> y mantiene despierta la app.</td></tr>
+          </table>
+        </div>
+        <p style="margin-top:18px">El trabajo se organiza con GitHub Flow: cada funcionalidad nace en su propia rama, con commits convencionales (<code>feat:</code>, <code>fix:</code>, <code>test:</code>, <code>docs:</code>), y entra a <code>main</code> por pull request solo después de que pasan las pruebas.</p>
+      </div>
+    </section>
+
+    <!-- 6. MANUAL -->
+    <section id="manual">
+      <div class="contenedor">
+        <h2>Manual de uso paso a paso</h2>
+        <p class="intro">Cómo usar Casa Aurora, primero como cliente y después como dueña.</p>
+        <h3>Para el cliente</h3>
+        <ol class="pasos">
+          <li><strong>Entrá a la página de pedidos.</strong><p>Abrí <a href="https://casa-aurora-eta.vercel.app/pedir">casa-aurora-eta.vercel.app/pedir</a> o escaneá el código QR de Casa Aurora.</p></li>
+          <li><strong>Llená el formulario.</strong><p>Escribí tu nombre, tu teléfono, cuántas botellas querés y la fecha de entrega. El total se calcula mientras escribís, con el precio de mayoreo desde siete botellas.</p></li>
+          <li><strong>Enviá y esperá la confirmación.</strong><p>Vas a ver un mensaje de agradecimiento. Casa Aurora revisa tu pedido y te confirma por WhatsApp.</p></li>
+        </ol>
+        <h3 style="margin-top:28px">Para la dueña</h3>
+        <ol class="pasos">
+          <li><strong>Iniciá sesión.</strong><p>Entrá a <a href="https://casa-aurora-eta.vercel.app/login">/login</a> con tu usuario y contraseña. Desde el celular podés instalar el panel como app con la opción “Agregar a la pantalla de inicio”.</p></li>
+          <li><strong>Registrá cada lote nuevo.</strong><p>En <em>Lotes</em>, poné la fecha de inicio y los litros. El sistema estima las botellas y la fecha en que estará listo. Si hace frío y fermenta más lento, tocá <em>Alargar fermentación</em>.</p></li>
+          <li><strong>Embotellá cuando esté listo.</strong><p>Cuando el lote diga <em>LISTO</em>, tocá <em>Embotellar</em> y escribí las botellas que salieron de verdad. Pasan a bodega y los pedidos se reacomodan solos.</p></li>
+          <li><strong>Revisá las solicitudes de clientes.</strong><p>Al llegar un aviso de Telegram, abrí <em>Solicitudes</em> y tocá <em>Aceptar</em> o <em>Rechazar</em>. Al aceptar, el pedido entra a la fila por orden de llegada.</p></li>
+          <li><strong>Anotá los pedidos que te hacen por otros medios.</strong><p>En <em>Pedidos</em>, escribí el cliente, el canal, las botellas y la fecha de entrega, y tocá <em>Anotar pedido</em>. Vas a ver si quedó cubierto, reservado o sin producción.</p></li>
+          <li><strong>Registrá los anticipos.</strong><p>Tocá <em>Registrar pago</em>, escribí el monto y la forma de pago. El pedido muestra cuánto se pagó y cuánto falta.</p></li>
+          <li><strong>Entregá desde el recuadro del día.</strong><p>En <em>Entregas</em> ves lo atrasado, lo de hoy y lo de mañana. Escribile al cliente por WhatsApp con un toque y, al entregar, tocá <em>Marcar entregado</em>.</p></li>
+          <li><strong>Corregí si te equivocaste.</strong><p>Con <em>Editar</em> cambiás botellas o fecha, con <em>Cancelar pedido</em> liberás sus botellas y con <em>Borrar lote</em> quitás un lote anotado por error. Si algo no se puede, el panel te explica por qué.</p></li>
+        </ol>
+        <p class="nota">Las reglas protegen la información: no se puede cancelar un pedido que ya tiene pagos, ni borrar un lote que ya se embotelló, ni cobrar más de lo que se debe.</p>
+      </div>
+    </section>
+
+    <!-- 7. CLIENTE -->
+    <section id="cliente">
+      <div class="contenedor">
+        <h2>La clienta</h2>
+        <p class="intro">Un proyecto hecho con y para un emprendimiento real.</p>
+        <div class="grid dos">
+          <div class="card">
+            <h3>Ruth Daniela Rodríguez</h3>
+            <p>Dueña de Casa Aurora, emprendimiento de vino artesanal de flor de Jamaica en Danlí, El Paraíso, Honduras, activo desde 2019. Ella produce, vende y entrega, así que necesitaba una herramienta rápida de usar desde el celular entre lote y lote.</p>
+          </div>
+          <div class="card">
+            <h3>Lo que cambió para ella</h3>
+            <p>Saber cuántas botellas tiene ya no toma veinte minutos sino un vistazo al panel. Los pedidos respetan el orden de llegada, los anticipos quedan registrados y los clientes pueden pedir solos a cualquier hora, mientras a ella le llega el aviso al celular.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. AUTOR -->
+    <section id="autor">
+      <div class="contenedor">
+        <h2>Autora</h2>
+        <div class="autor">
+          <svg class="foto" viewBox="0 0 64 64" role="img" aria-label="Monograma de Casa Aurora"><circle cx="32" cy="32" r="31" fill="#FBF6EA"/><circle cx="32" cy="32" r="26" fill="none" stroke="#621A29" stroke-width="2"/><text x="32" y="41" font-size="24" text-anchor="middle" fill="#621A29" font-family="Georgia, serif">CA</text></svg>
+          <div>
+            <h3>Alejandra Bueso</h3>
+            <p style="margin:0 0 8px">Estudiante de la clase de <strong>Ingeniería de Software 1</strong>. Diseñó, programó, probó y publicó Casa Aurora: desde la entrevista con la clienta y el modelo de datos hasta las pruebas automáticas, la integración continua y el despliegue en la nube.</p>
+            <p style="margin:0">Código de verificación: <span class="verificacion">LEARN-CAP-1E72416E</span></p>
+          </div>
+        </div>
+        <div class="botones" style="margin-top:24px">
+          <a class="btn arena" href="https://casa-aurora-eta.vercel.app/">Producto en vivo</a>
+          <a class="btn arena" href="https://github.com/AleBueso/CASA-AURORA">Repositorio en GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Casa Aurora · Vino artesanal de flor de Jamaica · Danlí, Honduras<br>
+    <a href="https://casa-aurora-eta.vercel.app/">casa-aurora-eta.vercel.app</a> ·
+    <a href="https://github.com/AleBueso/CASA-AURORA">github.com/AleBueso/CASA-AURORA</a> ·
+    LEARN-CAP-1E72416E
+  </footer>
+</body>
+</html>
