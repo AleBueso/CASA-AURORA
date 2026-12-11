@@ -54,7 +54,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/health", "/api/csrf").permitAll()
-                                .requestMatchers(HttpMethod.POST, "/api/publico/solicitudes").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/publico/solicitudes").permitAll()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("ADMIN")
                 .anyRequest().permitAll())
@@ -90,16 +90,29 @@ public class SecurityConfig {
         response.getWriter().write(json);
     }
 
-    /** Usuario de los dueños. El usuario y la contraseña vienen de variables de entorno. */
+    /**
+     * Usuarios del panel. Todo viene de variables de entorno, nunca del código:
+     * - Dueños: ADMIN_USER y ADMIN_PASSWORD.
+     * - Demo para el profesor: DEMO_USER y DEMO_PASSWORD. Si DEMO_PASSWORD está vacía, el usuario demo no existe.
+     */
     @Bean
     public UserDetailsService usuarios(@Value("${app.admin.usuario}") String usuario,
                                        @Value("${app.admin.password}") String password,
+                                       @Value("${app.demo.usuario:demo}") String usuarioDemo,
+                                       @Value("${app.demo.password:}") String passwordDemo,
                                        PasswordEncoder encoder) {
-        return new InMemoryUserDetailsManager(
+        InMemoryUserDetailsManager usuarios = new InMemoryUserDetailsManager(
                 User.withUsername(usuario)
                     .password(encoder.encode(password))
                     .roles("ADMIN")
                     .build());
+        if (passwordDemo != null && !passwordDemo.isBlank() && !usuarioDemo.equalsIgnoreCase(usuario)) {
+            usuarios.createUser(User.withUsername(usuarioDemo)
+                    .password(encoder.encode(passwordDemo))
+                    .roles("ADMIN")
+                    .build());
+        }
+        return usuarios;
     }
 
     /** Las contraseñas se guardan cifradas con BCrypt, nunca en texto plano. */
